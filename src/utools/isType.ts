@@ -1,0 +1,20 @@
+export function getTypeof(value: any): string {
+  return Object.prototype.toString.call(value).slice(8, -1);
+}
+
+export function isArray(value: any): boolean {
+  return getTypeof(value) === "Array";
+}
+
+export function isBoolean(value: any): boolean {
+  return getTypeof(value) === "Boolean";
+}
+
+export function isString(value: any): boolean {
+  return getTypeof(value) === "String";
+}
+
+export function isNumber(value: any): boolean {
+  return getTypeof(value) === "Number";
+}
+

@@ -1,2 +1,2 @@
-export * from "./testfun/add";
-export * from "./testfun/sum";
+export * from "./testfun";
+export * from "./storage";

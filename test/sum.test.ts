@@ -1,7 +1,7 @@
 /*
  * @Description:
- * @FilePath: \iota-utils\sum.test.ts
- * @LastEditTime: 2023-03-21 14:35:41
+ * @FilePath: \iota-utils\test\sum.test.ts
+ * @LastEditTime: 2023-03-21 17:02:28
  */
 import { describe, expect, test } from "@jest/globals";
 import { add } from "../src/main";
