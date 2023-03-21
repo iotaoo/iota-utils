@@ -1,2 +1,2 @@
-declare const _default: () => string;
-export default _default;
+export * from "./testfun/add";
+export * from "./testfun/sum";
