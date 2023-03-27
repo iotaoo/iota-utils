@@ -1,5 +1,5 @@
 import { describe, expect, test } from "@jest/globals";
-import { getTypeof, isArray, isNumber, isString, isBoolean } from "../src/main";
+import { getTypeof, isArray, isNumber, isString, isBoolean, isObject, isFunction } from "../src/main";
 
 describe("utools", () => {
   test("get value typeof", () => {
@@ -57,6 +57,18 @@ describe("utools", () => {
 
 describe("utools", () => {
   test("value is bol", () => {
+    expect(isObject({ name: "lx" })).toBe(true);
+  });
+});
+
+describe("utools", () => {
+  test("value is bol", () => {
     expect(isBoolean(false)).toBe(true);
+  });
+});
+
+describe("utools", () => {
+  test("value is bol", () => {
+    expect(isFunction({ name: "lx" })).toBe(false);
   });
 });

@@ -18,3 +18,10 @@ export function isNumber(value: any): boolean {
   return getTypeof(value) === "Number";
 }
 
+export function isObject(value: any): boolean {
+  return getTypeof(value) === "Object";
+}
+
+export function isFunction(value: any): boolean {
+  return getTypeof(value) === "Function";
+}
