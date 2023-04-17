@@ -1,1 +1,1 @@
-export * from "./isType";
+export * from "./typeof";
