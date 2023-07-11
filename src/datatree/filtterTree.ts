@@ -5,11 +5,6 @@
  * @param {* label => 过滤的字段}
  * @return {* 返回一个新的树形结构}
  */
-type TreeData = {
-  [s: string]: any;
-  children?: TreeData[];
-};
-
 export const filtterTree = (treeData: TreeData[], findStr: string, label: string = "title") => {
   if (!treeData) return [];
   let list: TreeData[] = [];

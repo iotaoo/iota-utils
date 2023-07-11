@@ -4,11 +4,6 @@
  * @param {Object: [key:字段,val:需要找的值]}
  * @return {node data}
  */
-type TreeData = {
-  [s: string]: any;
-  children?: TreeData[];
-};
-
 export function findTreeNode(data: TreeData[], { key = "id", val }: { key?: string; val: any }) {
   let result: any = null;
   const fun = (data: TreeData[]) => {
