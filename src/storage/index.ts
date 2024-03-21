@@ -23,6 +23,10 @@ const monitorLocalStorage = () => {
   };
 };
 
+
+/**
+ * @这个方法实际没多大用
+*/
 const monitorSessionStorage = () => {
   let originalSetItem = sessionStorage.setItem;
   //重写setItem函数
