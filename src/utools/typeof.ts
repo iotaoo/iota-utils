@@ -25,3 +25,15 @@ export function isObject(value: any): boolean {
 export function isFunction(value: any): boolean {
   return getTypeof(value) === "Function";
 }
+
+export function isMap(value: any): boolean {
+  return getTypeof(value) === "Map";
+}
+
+export function isSet(value: any): boolean {
+  return getTypeof(value) === "Set";
+}
+
+export function isSymbol(value: any): boolean {
+  return getTypeof(value) === "Symbol";
+}
