@@ -31,7 +31,7 @@ export function setSessionStorage(key: string, data: any) {
  * @param { arguments }
  * @return: [Array,undefined]
  */
-export function removeSessionStorageKey(...args: any[]) {
+export function removeSessionStorageKey(...args: string[]) {
   let errArgs: string[] = [];
   args.forEach((item) => {
     typeof item === "string" ? sessionStorage.removeItem(item) : errArgs.push(item);

@@ -31,7 +31,7 @@ export function setLocalStorage(key: string, data: any) {
  * @param { arguments }
  * @return: [Array,undefined]
  */
-export function removeLocalStorageKey(...args: any[]) {
+export function removeLocalStorageKey(...args: string[]) {
   let errArgs: string[] = [];
   args.forEach((item) => {
     typeof item === "string" ? localStorage.removeItem(item) : errArgs.push(item);
