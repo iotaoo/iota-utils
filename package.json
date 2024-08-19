@@ -2,7 +2,7 @@
   "name": "iota-utools",
   "version": "0.0.1",
   "description": "",
-  "main": "main.js",
+  "main": "./lib//bundle.esm.js",
   "type": "module",
   "scripts": {
     "build": "rollup -c",

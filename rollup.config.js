@@ -19,7 +19,7 @@ export default {
     },
     {
       format: "es",
-      file: "lib/bundle.esm.js",
+      file: "lib/index.js",
       sourcemap: true,
     },
   ],
