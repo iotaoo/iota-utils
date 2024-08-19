@@ -14,7 +14,7 @@ export default {
   output: [
     {
       format: "cjs",
-      file: "lib/bundle.cjs.js",
+      file: "lib/index.cjs.js",
       sourcemap: true,
     },
     {

@@ -1,0 +1,5 @@
+# dependencies
+coverage/
+examples/
+node_modules/
+test/
