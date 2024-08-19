@@ -8,12 +8,12 @@ export * from "./local";
 export * from "./session";
 
 // init envet storage change
-const monitorLocalStorage = () => {
+export const monitorLocalStorage = () => {
   let originalSetItem = localStorage.setItem;
   //重写setItem函数
   localStorage.setItem = function (key, newValue) {
     //创建setItemEvent事件
-    let event = new Event("setLocal") as any;
+    let event = new Event("localStorage") as any;
     event.key = key;
     event.newValue = newValue;
     //提交setItemEvent事件
@@ -23,16 +23,15 @@ const monitorLocalStorage = () => {
   };
 };
 
-
 /**
  * @这个方法实际没多大用
-*/
-const monitorSessionStorage = () => {
+ */
+export const monitorSessionStorage = () => {
   let originalSetItem = sessionStorage.setItem;
   //重写setItem函数
   sessionStorage.setItem = function (key, newValue) {
     //创建setItemEvent事件
-    let event = new Event("setSessoin") as any;
+    let event = new Event("sessionStorage") as any;
     event.key = key;
     event.newValue = newValue;
     //提交setItemEvent事件
