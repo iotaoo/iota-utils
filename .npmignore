@@ -2,4 +2,6 @@
 coverage/
 examples/
 node_modules/
+public/
 test/
+src/
