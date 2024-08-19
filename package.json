@@ -1,14 +1,18 @@
 {
   "name": "iota-utools",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "",
-  "main": "./lib/index.js",
   "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/main.d.ts",
   "scripts": {
     "build": "rollup -c",
     "test": "jest --coverage --verbose -u",
     "start": "rollup -c rollup.config.js --watch"
   },
+  "files": [
+    "dist"
+  ],
   "keywords": [],
   "author": "",
   "license": "ISC",
