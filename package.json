@@ -1,6 +1,6 @@
 {
   "name": "iota-utools",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "",
   "type": "module",
   "main": "lib/index.js",
@@ -11,7 +11,7 @@
     "start": "rollup -c rollup.config.js --watch"
   },
   "files": [
-    "dist"
+    "lib"
   ],
   "keywords": [],
   "author": "",
