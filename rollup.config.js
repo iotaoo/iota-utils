@@ -1,7 +1,6 @@
 // ./`rollup.config.js`
 import babel from "@rollup/plugin-babel";
 import commonjs from "rollup-plugin-commonjs";
-import { uglify } from "rollup-plugin-uglify";
 import sourceMaps from "rollup-plugin-sourcemaps";
 import resolve from "@rollup/plugin-node-resolve";
 import typescript from "rollup-plugin-typescript2";
@@ -34,7 +33,6 @@ export default {
     commonjs(),
     typescript(),
     sourceMaps(),
-    uglify(), // 压缩代码
     livereload(),
     babel({
       runtimeHelpers: true,

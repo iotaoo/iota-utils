@@ -5,3 +5,8 @@
  */
 export * from "./local";
 export * from "./session";
+export declare const monitorLocalStorage: () => void;
+/**
+ * @这个方法实际没多大用
+ */
+export declare const monitorSessionStorage: () => void;
