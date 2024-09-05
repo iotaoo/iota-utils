@@ -1,4 +1,5 @@
 // ./`rollup.config.js`
+import path from "path";
 import babel from "@rollup/plugin-babel";
 import commonjs from "rollup-plugin-commonjs";
 import sourceMaps from "rollup-plugin-sourcemaps";
@@ -8,18 +9,23 @@ import livereload from "rollup-plugin-livereload"; // hot
 import serve from "rollup-plugin-serve";
 
 export default {
-  input: "./src/main.ts",
+  input: "./src/index.ts",
 
   output: [
     {
+      name: "iota-utools",
+      dir: path.join("lib/cjs"),
       format: "cjs",
-      file: "lib/index.cjs.js",
-      sourcemap: true,
+      preserveModules: true,
+      preserveModulesRoot: "src",
     },
     {
+      // file: "lib/index.js",
+      name: "iota-utools",
+      dir: path.join("lib/es"),
       format: "es",
-      file: "lib/index.js",
-      sourcemap: true,
+      preserveModules: true, // 保留模块结构
+      preserveModulesRoot: "src", // 将保留的模块放在根级别的此路径下
     },
   ],
 
