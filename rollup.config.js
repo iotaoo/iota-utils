@@ -20,7 +20,6 @@ export default {
       preserveModulesRoot: "src",
     },
     {
-      // file: "lib/index.js",
       name: "iota-utools",
       dir: path.join("lib/es"),
       format: "es",
