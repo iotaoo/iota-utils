@@ -101,6 +101,15 @@ function downStream(path: string, defaultName: string, token?: string, params?: 
 function uniqueArrayByProperty<T>(array: T[], key: keyof T): T[]
 ```
 
+### object 数据处理
+
+```ts
+// 对象扁平话
+function flattenObject(obj: any, parentKey: string = "", res: any = {})
+// 扁平反转
+function unflattenObject(obj: any)
+```
+
 ### Tree 数据处理
 
 ```ts
