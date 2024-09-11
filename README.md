@@ -114,7 +114,7 @@ function unflattenObject(obj: any)
 
 ```ts
 // 树 -> 扁平树
-function toFlatTree(origin: TreeData[])
+function toFlatTree(origin: TreeData[]
 
 // 扁平树 -> 树
 function toTreeFlat<T extends TreeData>(origin: T[], parentId: number | string = "root")
@@ -130,4 +130,11 @@ function findTreeNode<T extends TreeData>(origin: T[], findValue: any, key: keyo
 
 // 模糊查询 树节点
 function fuzzySearchTree<T extends TreeData>(treeData: T[], findStr: string, label: keyof T = "title"): T[]
+```
+
+### 异步
+
+```ts
+// promsie 借鉴awit-to的设计 向作者致敬
+function awitto<T>(promise: Promise<T>):  Promise<[any, T | null]>
 ```
