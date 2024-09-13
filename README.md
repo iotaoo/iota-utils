@@ -74,16 +74,6 @@ function getSessionStorage(key: string): any
 function removeSessionStorageKey(...args: string[])
 ```
 
-### params 处理
-
-```ts
-// 将字符串转成对象 {key:value}
-function decodeParams(queryString: string)
-
-// 将对象转成 ?key=value&key=value
-function encodeParams(query: Record<string, any>)
-```
-
 ### 拉流、文件流下载
 
 ```ts
@@ -117,6 +107,11 @@ function unflattenObject(obj: any)
 function format(str:string,...args:string[]):string
 // 模版字符串替换
 function templateReplace(str:string, data:Record<string,any>,egex: RegExp = /\(\((\w+)\)\)/g):string
+
+// 将字符串转成对象 {key:value}
+function decodeParams(queryString: string)
+// 将对象转成 ?key=value&key=value
+function encodeParams(query: Record<string, any>)
 ```
 
 ### Tree 数据处理
