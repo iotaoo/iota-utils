@@ -3,3 +3,7 @@ export * from "./utools";
 export * from "./fileStream";
 export * from "./datatree";
 export * from "./uuid";
+export * from "./array";
+export * from "./string";
+export * from "./object";
+export * from "./async";
