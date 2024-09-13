@@ -44,7 +44,7 @@ function copyText(text: string): void
 ### 阻塞进程方法
 
 ```ts
-// 阻塞进程
+// 进程阻塞
 function sleep(ms: number): void
 ```
 
@@ -110,6 +110,15 @@ function flattenObject(obj: any, parentKey: string = "", res: any = {})
 function unflattenObject(obj: any)
 ```
 
+### 字符处理
+
+```ts
+// 字符串format 替换
+function format(str:string,...args:string[]):string
+// 模版字符串替换
+function templateReplace(str:string, data:Record<string,any>,egex: RegExp = /\(\((\w+)\)\)/g):string
+```
+
 ### Tree 数据处理
 
 ```ts
@@ -125,7 +134,7 @@ function deepClone<T = any>(obj: T): T
 // 删除某个节点 纯函数
 function deleteTreeNode<T extends TreeData>(origin: T[], id: string | number, key: keyof T = "id"): T[]
 
-// 查找某个节点
+// 查找某个节点 - 返回同指针数据
 function findTreeNode<T extends TreeData>(origin: T[], findValue: any, key: keyof T = "id"): T | null
 
 // 模糊查询 树节点
