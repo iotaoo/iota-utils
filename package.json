@@ -5,9 +5,6 @@
   "type": "module",
   "main": "lib/es/index.js",
   "types": "lib/es/index.d.ts",
-  "engines": {
-    "node": "16.*.*"
-  },
   "scripts": {
     "build": "rollup -c",
     "test": "jest --coverage --verbose -u",
