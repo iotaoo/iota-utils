@@ -4,4 +4,4 @@
  *  @param len 切片的长度
  * @return TT[]
  */
-declare const arraySlice: <T>(array: T[], len: number) => T[][];
+export declare const arraySlice: <T>(array: T[], len: number) => T[][];

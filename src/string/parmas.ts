@@ -21,3 +21,6 @@ export const encodeParams = (query: Record<string, any>) => {
   const queryString = "?" + new URLSearchParams(query).toString();
   return queryString;
 };
+
+// - "?name=zhangsan&age=12&sex=1"
+// { name: "zhangsan", age: "12", sex: "1" };

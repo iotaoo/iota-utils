@@ -9,6 +9,8 @@ export const formatStr = (str: string, ...args: string[]) => {
   return fmtstr;
 };
 
+// 依次替代
+
 /**
  * 字符模版替换，模版字符正则 默认 /\(\((\w+)\)\)/g
  * 可以自定义进行修改
