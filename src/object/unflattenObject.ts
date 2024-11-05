@@ -18,3 +18,8 @@ export const unflattenObject = (obj: any) => {
   }
   return result;
 };
+
+/**
+ * { name: "zs", age: 12, ike: { fruit: "apply" } };
+ * { name: "zs", age: 12, "like.fruit": "apply" };
+ */

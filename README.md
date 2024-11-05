@@ -89,12 +89,15 @@ function downStream(path: string, defaultName: string, token?: string, params?: 
 ```ts
 // 根据key 类型数据去去重
 function uniqueArrayByProperty<T>(array: T[], key: keyof T): T[]
+
+// 对数组切片
+function arraySlice<T>(array: T[], len: number): T[][]
 ```
 
 ### object 数据处理
 
 ```ts
-// 对象扁平话
+// 对象扁平话  parentKey: string = "", res: any = {} 递归使用，只需传入对应对象即可
 function flattenObject(obj: any, parentKey: string = "", res: any = {})
 
 // 扁平反转
@@ -121,7 +124,7 @@ function encodeParams(query: Record<string, any>)
 
 ```ts
 // 树 -> 扁平树
-function toFlatTree(origin: TreeData[]
+function toFlatTree(origin: TreeData[])
 
 // 扁平树 -> 树
 function toTreeFlat<T extends TreeData>(origin: T[], parentId: number | string = "root")
@@ -144,4 +147,31 @@ function fuzzySearchTree<T extends TreeData>(treeData: T[], findStr: string, lab
 ```ts
 // promsie 借鉴awit-to的设计 向作者致敬
 function awitto<T>(promise: Promise<T>):  Promise<[any, T | null]>
+```
+
+### 切片上传
+
+```ts
+// 定义
+function async function uploadSlice(
+  file: File,
+  sliceSize: number,
+  uploadUrl: string,
+  onProgress?: (progress: number) => void,
+  config?: UploadConfig,
+): Promise<{finish:boolean,failedSlices:any}>
+
+// 使用方式
+uploadSlice(file, sliceSize, uploadUrl, (progress) => {
+  console.log(`总上传进度：${progress}%`);
+}, config)
+.then(({ successSlices, failedSlices }) => {
+  console.log("上传完成！成功的切片：", failedSlices);
+})
+.catch(({ message, successSlices, failedSlices }) => {
+  console.error(message);
+  console.log("失败的切片：", failedSlices);
+  // 可以在这里实现失败切片的重试逻辑 可继续回调 uploadSlice
+});
+
 ```

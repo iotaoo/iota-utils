@@ -1,5 +1,5 @@
 import { describe, expect, test } from "@jest/globals";
-import { getTypeof, isArray, isNumber, isString, isBoolean, isObject, isFunction } from "../src/main";
+import { getTypeof, isArray, isNumber, isString, isBoolean, isObject, isFunction } from "../src/index";
 
 describe("utools", () => {
   test("get value typeof", () => {
