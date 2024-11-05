@@ -33,3 +33,7 @@ export const templateReplace = (str: string, data: Record<string, any>, regex: R
     }
   });
 };
+
+// 示例 str = '你好（（name））,今天是（（week））,你想吃点什么'
+// obj { name:'张三'， week:"星期天" }
+// 正则字符（（）） --> 根据自己需求修改正则
