@@ -1,2 +1,2 @@
-export * from "./uniqueArrayByProperty";
 export * from "./arraySlice";
+export * from "./uniqueArrayByProperty";

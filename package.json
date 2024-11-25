@@ -1,6 +1,6 @@
 {
   "name": "iota-utools",
-  "version": "0.0.9",
+  "version": "0.0.10",
   "description": "",
   "type": "module",
   "main": "lib/es/index.js",
@@ -9,7 +9,7 @@
     "build": "rollup -c",
     "test": "jest --coverage --verbose -u",
     "start": "rollup -c rollup.config.js --watch",
-    "publish": "npm run builld && npm publish"
+    "publish": "npm run build && npm publish"
   },
   "files": [
     "lib"
