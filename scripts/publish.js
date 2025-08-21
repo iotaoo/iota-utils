@@ -61,9 +61,9 @@ async function publish() {
     
     console.log('\x1b[36m%s\x1b[0m', `\n正在发布版本 ${newVersion}...`);
 
-    // 执行构建
-    console.log('\x1b[36m%s\x1b[0m', '\n1. 执行构建...');
-    execSync('npm run build', { stdio: 'inherit' });
+    // 执行生产构建
+    console.log('\x1b[36m%s\x1b[0m', '\n1. 执行生产构建...');
+    execSync('npm run build:prod', { stdio: 'inherit' });
 
     // 提交版本更新
     console.log('\x1b[36m%s\x1b[0m', '\n2. 提交版本更新...');
