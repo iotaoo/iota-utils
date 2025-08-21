@@ -5,10 +5,10 @@ export interface StorageChangeEvent extends Event {
   key: string;
   newValue: string;
   oldValue: string | null;
-  storageArea: 'localStorage' | 'sessionStorage';
+  storageArea: 'local' | 'session';
 }
 
-type StorageType = 'localStorage' | 'sessionStorage';
+type StorageType = 'local' | 'session';
 type StorageInstance = typeof localStorage | typeof sessionStorage;
 
 /**
@@ -30,12 +30,13 @@ export interface StorageMonitorOptions {
  * @returns 清理函数
  * @example
  * const cleanup = monitorStorage({ type: 'both' });
- * window.addEventListener('localStorage', e => console.log(e));
+ * window.addEventListener('local', e => console.log(e));
+ * window.addEventListener('session', e => console.log(e));
  * cleanup();
  */
 export const monitorStorage = (options: StorageMonitorOptions = {}) => {
   const {
-    type = 'local',
+    type = 'both',
     emitUnchanged = false,
     onError = console.error
   } = options;
@@ -70,21 +71,21 @@ export const monitorStorage = (options: StorageMonitorOptions = {}) => {
       if (!emitUnchanged && oldValue === value) {
         return original.setItem(key, value);
       }
-      dispatchStorageEvent(createEvent(key, value, oldValue));
       original.setItem(key, value);
+      dispatchStorageEvent(createEvent(key, value, oldValue));
     };
 
     // 增强 removeItem
     storage.removeItem = (key: string) => {
       const oldValue = storage.getItem(key);
-      dispatchStorageEvent(createEvent(key, '', oldValue));
       original.removeItem(key);
+      dispatchStorageEvent(createEvent(key, '', oldValue));
     };
 
     // 增强 clear
     storage.clear = () => {
-      dispatchStorageEvent(createEvent('', ''));
       original.clear();
+      dispatchStorageEvent(createEvent('', ''));
     };
 
     return original;
@@ -92,10 +93,10 @@ export const monitorStorage = (options: StorageMonitorOptions = {}) => {
 
   const enhanced = {
     local: type === 'local' || type === 'both' 
-      ? enhanceStorage(localStorage, 'localStorage')
+      ? enhanceStorage(localStorage, 'local')
       : null,
     session: type === 'session' || type === 'both'
-      ? enhanceStorage(sessionStorage, 'sessionStorage')
+      ? enhanceStorage(sessionStorage, 'session')
       : null
   };
 

@@ -5,4 +5,4 @@
  * @param token 鉴权 Authorization
  * @param params 参数 object
  */
-export declare const downStream: (path: string, defaultName: string, token?: string, params?: Record<string, any>) => void;
+export declare const downStream: (path: string, defaultName?: string, token?: string, params?: Record<string, any>) => void;

@@ -15,8 +15,45 @@
   <hr />
   <script type="module">
     import * as utools from "../lib/es/index.js"
-    window.utools = utools
+    Object.assign(window, utools)
+    console.log(utools)
+    // console.log(utools.isObject({}))
+    // console.log(utools.isPlainObject({}))
+    // console.log(utools.isPrimitive(123))
+    // console.log(utools.isPrimitive(null))
+    // console.log(utools.isPrimitive({}))    
+    // 设置一个监听器
+    const cleanup = monitorStorage({
+      type: 'both',
+      onError: (error) => {
+        // 自定义错误处理
+        console.error('Storage error:', error);
+      }
+    });
+    
+    // 监听事件
+    window.addEventListener('local', (e) => {
+      const event = e;
+      console.log('Storage changed:', {
+        key: event.key,
+        newValue: event.newValue,
+        oldValue: event.oldValue,
+        storageArea: event.storageArea
+      });
+    });
+
+    setLocalStorage('name', 'zhangsan')
+
+    // 页面关闭时清理监听器
+    window.addEventListener('unload', cleanup);
+
   </script>
+  <script>
+    let uapdatevalue = function () {
+      setLocalStorage('name', 'lisi-')
+    }
+  </script>
+  <button onclick="uapdatevalue()">clike</button>
 </body>
 
 </html>

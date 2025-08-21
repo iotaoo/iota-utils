@@ -1,2 +1,2 @@
 export * from "./flattenObject";
-export * from "./unflattenObject";
+export * from "./restoreObject";

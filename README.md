@@ -1,177 +1,345 @@
-## iota-tools
+# IOTA Utils
 
-### 类型判断：
+实用的 JavaScript/TypeScript 工具库。
 
-```ts
-// 数据类型
-function etTypeof(value: any): string
+## 安装
 
-// 是否是数组
-function isArray(value: any): boolean
-
-// 是否是布尔值
-function isBoolean(value: any): boolean
-
-// 是否是字符串类型
-function isString(value: any): boolean
-
-// 是否是数字
-function isNumber(value: any): boolean
-
-// 是否是object 类型 - @::
-function isObject(value: any): boolean
-
-// 是否是一个方法
-function isFunction(value: any): boolean
-
-// 是否是一个Map
-function isMap(value: any): boolean
-
-// 是否是一个Set 类型
-function isSet(value: any): boolean
-
-// 是否是一个Symbol 类型
-function isSymbol(value: any): boolean
+```bash
+npm install iota-utils
 ```
 
-### 复制文本的方法
+## 功能模块
 
-```ts
-// 复制文本
-function copyText(text: string): void
+### 类型判断
+
+```typescript
+import { 
+  getTypeof,
+  isArray,
+  isBoolean,
+  isString,
+  isNumber,
+  isObject,
+  isFunction,
+  isMap,
+  isSet,
+  isSymbol 
+} from 'iota-utils';
+
+// 获取数据类型
+getTypeof([]); // 'array'
+getTypeof({}); // 'object'
+getTypeof(''); // 'string'
+
+// 类型判断示例
+isArray([1, 2, 3]); // true
+isBoolean(false); // true
+isString('hello'); // true
+isNumber(123); // true
+isObject({}); // true
+isFunction(() => {}); // true
+isMap(new Map()); // true
+isSet(new Set()); // true
+isSymbol(Symbol('test')); // true
 ```
 
-### 阻塞进程方法
+### Storage 操作
 
-```ts
-// 进程阻塞
-function sleep(ms: number): void
-```
+#### Storage 监听
 
-### LocalStorage 存取
+```typescript
+import { monitorStorage } from 'iota-utils';
 
-```ts
-// 向 localStorage 存数据
-function setLocalStorage(key: string, data: any)
-
-// 向 localStorage 取数据
-function getLocalStorage(key: string): any
-
-// 移除 localStorage 数据
-function removeLocalStorageKey(...args: string[])
-```
-
-### SessionStorage 存取
-
-```ts
-// 向 sessionStorage 存数据
-function setSessionStorage(key: string, data: any)
-
-// 向 sessionStorage 取数据
-function getSessionStorage(key: string): any
-
-// 移除 sessionStorage 数据
-function removeSessionStorageKey(...args: string[])
-```
-
-### 拉流、文件流下载
-
-```ts
-// 下载文件流
-function downFile(stream: string | ArrayBuffer, name: string, mimeType: string = "text/plain;charset=utf-8")
-
-// 拉流且下载文件流
-function downStream(path: string, defaultName: string, token?: string, params?: Record<string, any>)
-```
-
-### 数组处理方法
-
-```ts
-// 根据key 类型数据去去重
-function uniqueArrayByProperty<T>(array: T[], key: keyof T): T[]
-
-// 对数组切片
-function arraySlice<T>(array: T[], len: number): T[][]
-```
-
-### object 数据处理
-
-```ts
-// 对象扁平话  parentKey: string = "", res: any = {} 递归使用，只需传入对应对象即可
-function flattenObject(obj: any, parentKey: string = "", res: any = {})
-
-// 扁平反转
-function unflattenObject(obj: any)
-```
-
-### 字符处理
-
-```ts
-// 字符串format 替换
-function format(str:string,...args:string[]):string
-
-// 模版字符串替换
-function templateReplace(str:string, data:Record<string,any>,egex: RegExp = /\(\((\w+)\)\)/g):string
-
-// 将字符串转成对象 {key:value}
-function decodeParams(queryString: string)
-
-// 将对象转成 ?key=value&key=value
-function encodeParams(query: Record<string, any>)
-```
-
-### Tree 数据处理
-
-```ts
-// 树 -> 扁平树
-function toFlatTree(origin: TreeData[])
-
-// 扁平树 -> 树
-function toTreeFlat<T extends TreeData>(origin: T[], parentId: number | string = "root")
-
-// 深拷贝
-function deepClone<T = any>(obj: T): T
-
-// 删除某个节点 纯函数
-function deleteTreeNode<T extends TreeData>(origin: T[], id: string | number, key: keyof T = "id"): T[]
-
-// 查找某个节点 - 返回同指针数据
-function findTreeNode<T extends TreeData>(origin: T[], findValue: any, key: keyof T = "id"): T | null
-
-// 模糊查询 树节点
-function fuzzySearchTree<T extends TreeData>(treeData: T[], findStr: string, label: keyof T = "title"): T[]
-```
-
-### 异步
-
-```ts
-// promsie 借鉴awit-to的设计 向作者致敬
-function awitto<T>(promise: Promise<T>):  Promise<[any, T | null]>
-```
-
-### 切片上传
-
-```ts
-// 定义
-function async function uploadSlice(
-  file: File,
-  sliceSize: number,
-  uploadUrl: string,
-  onProgress?: (progress: number) => void,
-  config?: UploadConfig,
-): Promise<{finish:boolean,failedSlices:any}>
-
-// 使用方式
-uploadSlice(file, sliceSize, uploadUrl, (progress) => {
-  console.log(`总上传进度：${progress}%`);
-}, config)
-.then(({ successSlices, failedSlices }) => {
-  console.log("上传完成！成功的切片：", failedSlices);
-})
-.catch(({ message, successSlices, failedSlices }) => {
-  console.error(message);
-  console.log("失败的切片：", failedSlices);
-  // 可以在这里实现失败切片的重试逻辑 可继续回调 uploadSlice
+// 开始监听存储变化
+const cleanup = monitorStorage({
+  type: 'both',           // 监听 local 和 session storage
+  emitUnchanged: false,   // 值未变化时不触发
+  onError: (error) => console.error('Storage error:', error)
 });
 
+// 监听 localStorage 变化
+window.addEventListener('local', (e) => {
+  const event = e;
+  console.log('Local storage changed:', {
+    key: event.key,
+    newValue: event.newValue,
+    oldValue: event.oldValue,
+    storageArea: event.storageArea
+  });
+});
+
+// 监听 sessionStorage 变化
+window.addEventListener('session', (e) => {
+  const event = e;
+  console.log('Session storage changed:', {
+    key: event.key,
+    newValue: event.newValue,
+    oldValue: event.oldValue,
+    storageArea: event.storageArea
+  });
+});
+
+// 清理监听器
+cleanup();
 ```
+
+#### localStorage 操作
+
+```typescript
+import { 
+  setLocalStorage,
+  getLocalStorage,
+  removeLocalStorageKey 
+} from 'iota-utils';
+
+// 存储数据
+setLocalStorage('user', { name: 'John', age: 30 });
+
+// 获取数据
+const user = getLocalStorage('user'); // { name: 'John', age: 30 }
+
+// 删除数据
+removeLocalStorageKey('user');
+
+// 删除多个键
+removeLocalStorageKey('key1', 'key2', 'key3');
+```
+
+#### sessionStorage 操作
+
+```typescript
+import { 
+  setSessionStorage,
+  getSessionStorage,
+  removeSessionStorageKey 
+} from 'iota-utils';
+
+// 存储数据
+setSessionStorage('tempData', { id: 123 });
+
+// 获取数据
+const data = getSessionStorage('tempData'); // { id: 123 }
+
+// 删除数据
+removeSessionStorageKey('tempData');
+
+// 删除多个键
+removeSessionStorageKey('temp1', 'temp2');
+```
+
+### 文件操作
+
+#### 文件下载
+
+```typescript
+import { downFile, downStream } from 'iota-utils';
+
+// 下载文件
+downFile('Hello, World!', 'test.txt', 'text/plain;charset=utf-8');
+
+// 下载流文件
+downStream(
+  'https://api.example.com/files/123',
+  'document.pdf',
+  'Bearer token123',
+  { param1: 'value1' }
+);
+```
+
+### 数组处理
+
+```typescript
+import { 
+  uniqueArrayByProperty,
+  arraySlice 
+} from 'iota-utils';
+
+// 根据属性去重
+const users = [
+  { id: 1, name: 'John' },
+  { id: 2, name: 'Jane' },
+  { id: 1, name: 'John' }
+];
+const uniqueUsers = uniqueArrayByProperty(users, 'id');
+// 结果: [{ id: 1, name: 'John' }, { id: 2, name: 'Jane' }]
+
+// 数组切片
+const numbers = [1, 2, 3, 4, 5, 6];
+const sliced = arraySlice(numbers, 2);
+// 结果: [[1, 2], [3, 4], [5, 6]]
+```
+
+### 对象处理
+
+```typescript
+import { 
+  flattenObject,
+  unflattenObject 
+} from 'iota-utils';
+
+// 对象扁平化
+const nested = {
+  name: 'John',
+  info: {
+    age: 30,
+    address: {
+      city: 'New York'
+    }
+  }
+};
+const flat = flattenObject(nested);
+// 结果: {
+//   'name': 'John',
+//   'info.age': 30,
+//   'info.address.city': 'New York'
+// }
+
+// 扁平对象还原
+const restored = unflattenObject(flat);
+// 结果: 与原始 nested 对象结构相同
+```
+
+### 字符串处理
+
+```typescript
+import { 
+  format,
+  templateReplace,
+  decodeParams,
+  encodeParams 
+} from 'iota-utils';
+
+// 字符串格式化
+const formatted = format('Hello, {0}!', 'World');
+// 结果: 'Hello, World!'
+
+// 模板字符串替换
+const template = 'Hello, ((name))!';
+const result = templateReplace(template, { name: 'John' });
+// 结果: 'Hello, John!'
+
+// 查询字符串解析
+const params = decodeParams('name=John&age=30');
+// 结果: { name: 'John', age: '30' }
+
+// 对象转查询字符串
+const query = encodeParams({ name: 'John', age: 30 });
+// 结果: 'name=John&age=30'
+```
+
+### 树形结构处理
+
+```typescript
+import { 
+  toFlatTree,
+  toTreeFlat,
+  deepClone,
+  deleteTreeNode,
+  findTreeNode,
+  fuzzySearchTree 
+} from 'iota-utils';
+
+const tree = {
+  id: 1,
+  title: 'Root',
+  children: [
+    { 
+      id: 2,
+      title: 'Child 1',
+      children: []
+    },
+    {
+      id: 3,
+      title: 'Child 2',
+      children: []
+    }
+  ]
+};
+
+// 树转扁平结构
+const flat = toFlatTree(tree);
+
+// 扁平结构转树
+const restored = toTreeFlat(flat);
+
+// 深拷贝
+const cloned = deepClone(tree);
+
+// 删除节点
+const newTree = deleteTreeNode(tree, 2);
+
+// 查找节点
+const node = findTreeNode(tree, 2, 'id');
+
+// 模糊搜索
+const searchResult = fuzzySearchTree(tree, 'Child', 'title');
+```
+
+### 异步处理
+
+```typescript
+import { awitto } from 'iota-utils';
+
+// 异步函数错误处理
+async function fetchData() {
+  const [error, result] = await awitto(fetch('https://api.example.com/data'));
+  
+  if (error) {
+    console.error('Failed:', error);
+    return;
+  }
+  
+  console.log('Success:', result);
+}
+```
+
+### 文件上传
+
+```typescript
+import { uploadSlice } from 'iota-utils';
+
+// 切片上传
+const file = new File(['content'], 'test.txt');
+const config = {
+  // 上传配置
+};
+
+uploadSlice(
+  file,
+  1024 * 1024, // 1MB 切片大小
+  'https://api.example.com/upload',
+  (progress) => {
+    console.log(`上传进度：${progress}%`);
+  },
+  config
+)
+.then(({ finish, failedSlices }) => {
+  if (finish) {
+    console.log('上传完成！');
+  } else {
+    console.log('部分切片上传失败：', failedSlices);
+  }
+})
+.catch((error) => {
+  console.error('上传失败：', error);
+});
+```
+
+### 工具函数
+
+```typescript
+import { 
+  copyText,
+  sleep 
+} from 'iota-utils';
+
+// 复制文本
+await copyText('Hello, World!');
+
+// 延时执行
+await sleep(1000); // 暂停 1 秒
+```
+
+## 许可证
+
+MIT

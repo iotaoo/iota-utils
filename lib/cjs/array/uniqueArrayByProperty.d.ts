@@ -1,5 +1,5 @@
 /**
- * @description: 对象数组中去重处理
+ * @description: 对象数组中某个key 去重
  * @param array 数据源
  *  @param key 根据类型
  * @return T[]
