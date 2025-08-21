@@ -291,6 +291,24 @@ async function fetchData() {
   
   console.log('Success:', result);
 }
+
+// 异步函数的错误处理 - 更多示例
+async function examples() {
+  // 处理API请求
+  const [apiError, apiData] = await awitto(fetch('api/data'));
+  
+  // 处理文件读取
+  const [fileError, fileData] = await awitto(readFile('example.txt'));
+  
+  // 处理数据库操作
+  const [dbError, dbResult] = await awitto(database.query('SELECT * FROM users'));
+  
+  // 链式调用
+  const [err1, data] = await awitto(
+    fetch('api/data')
+      .then(res => res.json())
+  );
+}
 ```
 
 ### 文件上传
@@ -323,6 +341,60 @@ uploadSlice(
 .catch((error) => {
   console.error('上传失败：', error);
 });
+```
+
+### UUID 生成
+
+```typescript
+import { 
+  generateUUID,
+  generateString 
+} from 'iota-utils';
+
+// 生成标准 UUID
+const uuid = generateUUID();
+// 结果示例: "550e8400-e29b-41d4-a716-446655440000"
+
+// 使用自定义模板生成 UUID
+const customUUID = generateUUID("xxxx-yyyy-zzzz");
+// 结果将按照模板格式生成
+
+// 生成字母开头的随机字符串
+const randomString = generateString(); // 默认长度为 8
+// 结果示例: "Ak7x9Pq2"
+
+// 指定长度生成字符串
+const longString = generateString(16);
+// 结果示例: "Bw3mK9nX5vY2pQ8r"
+```
+
+### 日期处理
+
+```typescript
+import { generateCalendar } from 'iota-utils';
+
+// 生成指定年月的日历数据
+const calendar = generateCalendar(2025, 8);
+// 返回当月的日历数据，包括：
+// 1. 上月末尾需要显示的日期
+// 2. 当月所有日期
+// 3. 下月开头需要显示的日期
+
+// 日历数据示例
+[
+  {
+    date: Date,           // 日期对象
+    meta: {
+      year: 2025,        // 年份
+      month: 8,          // 月份（1-12）
+      day: 15,           // 日期（1-31）
+      dayOfWeek: "Friday", // 星期几
+      type: "current",   // 日期类型：'prev' | 'current' | 'next'
+      formattedDate: "2025-08-15" // 格式化的日期
+    }
+  },
+  // ... 其他日期数据
+]
 ```
 
 ### 工具函数
