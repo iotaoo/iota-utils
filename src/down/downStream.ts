@@ -7,7 +7,7 @@ import { downFile } from "./downFile";
  * @param token 鉴权 Authorization
  * @param params 参数 object
  */
-export const downStream = (path: string, defaultName: string, token?: string, params?: Record<string, any>) => {
+export const downStream = (path: string, defaultName?: string, token?: string, params?: Record<string, any>) => {
   // 处理查询参数
   const queryParams = new URLSearchParams(params).toString();
   const urlWithParams = queryParams ? `${path}?${queryParams}` : path;
@@ -19,18 +19,20 @@ export const downStream = (path: string, defaultName: string, token?: string, pa
   if (token) xhr.setRequestHeader("Authorization", token);
   xhr.onload = function () {
     if (xhr.status === 200 || xhr.status === 304) {
-      const disposition = xhr.getResponseHeader("Content-Disposition");
-      let filename = defaultName;
-
-      // 从 Content-Disposition 中提取文件名
-      if (disposition && disposition.indexOf("attachment") !== -1) {
-        const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
-        const matches = filenameRegex.exec(disposition);
-        if (matches != null && matches[1]) {
-          filename = matches[1].replace(/['"]/g, "");
+      let filename;
+      if (defaultName) {
+        filename = defaultName;
+      } else {
+        // 从 Content-Disposition 中提取文件名
+        const disposition = xhr.getResponseHeader("Content-Disposition");
+        if (disposition && disposition.indexOf("attachment") !== -1) {
+          const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+          const matches = filenameRegex.exec(disposition);
+          if (matches != null && matches[1]) {
+            filename = matches[1].replace(/['"]/g, "");
+          }
         }
       }
-
       // 下载文件
       downFile(this.response, filename);
     } else {
