@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 
-const fs = require('fs');
-const path = require('path');
-const readline = require('readline');
-const { execSync } = require('child_process');
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import readline from 'readline';
+import { execSync } from 'child_process';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const packagePath = path.join(__dirname, '../package.json');
-const package = require(packagePath);
+const packageJson = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
 
 const rl = readline.createInterface({
   input: process.stdin,
@@ -26,7 +30,7 @@ function isValidVersion(version) {
 }
 
 async function publish() {
-  const currentVersion = package.version;
+  const currentVersion = packageJson.version;
   console.log(`Current version: ${currentVersion}`);
   
   try {
@@ -52,8 +56,8 @@ async function publish() {
     });
 
     // 更新 package.json
-    package.version = newVersion;
-    fs.writeFileSync(packagePath, JSON.stringify(package, null, 2) + '\n');
+    packageJson.version = newVersion;
+    fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + '\n');
     
     console.log('\x1b[36m%s\x1b[0m', `\n正在发布版本 ${newVersion}...`);
 
@@ -83,7 +87,7 @@ async function publish() {
   } catch (error) {
     console.error('\x1b[31m%s\x1b[0m', '\n发布失败：', error.message);
     // 发生错误时回滚版本号
-    fs.writeFileSync(packagePath, JSON.stringify({ ...package, version: currentVersion }, null, 2) + '\n');
+    fs.writeFileSync(packagePath, JSON.stringify({ ...packageJson, version: currentVersion }, null, 2) + '\n');
     process.exit(1);
   } finally {
     rl.close();
