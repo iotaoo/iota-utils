@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash
-npm install iota-utils
+npm install iota-utools
 ```
 
 ## 功能模块
