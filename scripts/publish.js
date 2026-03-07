@@ -55,11 +55,37 @@ async function publish() {
       });
     });
 
+    // 检查标签是否已存在，如果已存在则自动递增版本号直到找到可用的
+    let finalVersion = newVersion;
+    while (true) {
+      let exists = false;
+      try {
+        const list = execSync(`git tag --list v${finalVersion}`, {
+          stdio: ['pipe', 'pipe', 'ignore']
+        }).toString().trim();
+        exists = !!list;
+      } catch (e) {
+        // git 不可用或者命令失败时跳出循环，后续步骤会报错
+        break;
+      }
+      if (!exists) break;
+      const bumped = incrementVersion(finalVersion);
+      console.warn('\x1b[33m%s\x1b[0m', `版本 ${finalVersion} 的标签已存在，自动升级到 ${bumped}`);
+      finalVersion = bumped;
+    }
+
+    if (finalVersion !== newVersion) {
+      console.log('\x1b[36m%s\x1b[0m', `使用新的版本号 ${finalVersion}`);
+    }
+    
+    // 更新 package.json 前，将 newVersion 替换为最终确定的 finalVersion
+    const selectedVersion = finalVersion;
+
     // 更新 package.json
-    packageJson.version = newVersion;
+    packageJson.version = selectedVersion;
     fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + '\n');
     
-    console.log('\x1b[36m%s\x1b[0m', `\n正在发布版本 ${newVersion}...`);
+    console.log('\x1b[36m%s\x1b[0m', `\n正在发布版本 ${selectedVersion}...`);
 
     // 执行生产构建
     console.log('\x1b[36m%s\x1b[0m', '\n1. 执行生产构建...');
@@ -68,11 +94,11 @@ async function publish() {
     // 提交版本更新
     console.log('\x1b[36m%s\x1b[0m', '\n2. 提交版本更新...');
     execSync('git add package.json');
-    execSync(`git commit -m "chore: release v${newVersion}"`);
+    execSync(`git commit -m "chore: release v${selectedVersion}"`);
     
     // 创建标签
     console.log('\x1b[36m%s\x1b[0m', '\n3. 创建 Git 标签...');
-    execSync(`git tag v${newVersion}`);
+    execSync(`git tag v${selectedVersion}`);
     
     // 推送到远程仓库
     console.log('\x1b[36m%s\x1b[0m', '\n4. 推送到远程仓库...');
@@ -83,7 +109,7 @@ async function publish() {
     console.log('\x1b[36m%s\x1b[0m', '\n5. 发布到 npm...');
     execSync('npm publish', { stdio: 'inherit' });
     
-    console.log('\x1b[32m%s\x1b[0m', `\n✨ 成功发布版本 ${newVersion}！`);
+    console.log('\x1b[32m%s\x1b[0m', `\n✨ 成功发布版本 ${selectedVersion}！`);
   } catch (error) {
     console.error('\x1b[31m%s\x1b[0m', '\n发布失败：', error.message);
     // 发生错误时回滚版本号
