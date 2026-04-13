@@ -5,10 +5,10 @@ export interface StorageChangeEvent extends Event {
   key: string;
   newValue: string;
   oldValue: string | null;
-  storageArea: 'local' | 'session';
+  storageArea: "local" | "session";
 }
 
-type StorageType = 'local' | 'session';
+type StorageType = "local" | "session";
 type StorageInstance = typeof localStorage | typeof sessionStorage;
 
 /**
@@ -16,7 +16,7 @@ type StorageInstance = typeof localStorage | typeof sessionStorage;
  */
 export interface StorageMonitorOptions {
   /** 监听类型：'local' | 'session' | 'both' */
-  type?: 'local' | 'session' | 'both';
+  type?: "local" | "session" | "both";
   /** 是否在值相同时也触发事件 */
   emitUnchanged?: boolean;
   /** 自定义错误处理函数 */
@@ -35,17 +35,13 @@ export interface StorageMonitorOptions {
  * cleanup();
  */
 export const monitorStorage = (options: StorageMonitorOptions = {}) => {
-  const {
-    type = 'both',
-    emitUnchanged = false,
-    onError = console.error
-  } = options;
+  const { type = "local", emitUnchanged = false, onError = console.error } = options;
 
   const enhanceStorage = (storage: StorageInstance, type: StorageType) => {
     const original = {
       setItem: storage.setItem.bind(storage),
       removeItem: storage.removeItem.bind(storage),
-      clear: storage.clear.bind(storage)
+      clear: storage.clear.bind(storage),
     };
 
     const createEvent = (key: string, newValue: string, oldValue: string | null = null) => {
@@ -79,25 +75,21 @@ export const monitorStorage = (options: StorageMonitorOptions = {}) => {
     storage.removeItem = (key: string) => {
       const oldValue = storage.getItem(key);
       original.removeItem(key);
-      dispatchStorageEvent(createEvent(key, '', oldValue));
+      dispatchStorageEvent(createEvent(key, "", oldValue));
     };
 
     // 增强 clear
     storage.clear = () => {
       original.clear();
-      dispatchStorageEvent(createEvent('', ''));
+      dispatchStorageEvent(createEvent("", ""));
     };
 
     return original;
   };
 
   const enhanced = {
-    local: type === 'local' || type === 'both' 
-      ? enhanceStorage(localStorage, 'local')
-      : null,
-    session: type === 'session' || type === 'both'
-      ? enhanceStorage(sessionStorage, 'session')
-      : null
+    local: type === "local" || type === "both" ? enhanceStorage(localStorage, "local") : null,
+    session: type === "session" || type === "both" ? enhanceStorage(sessionStorage, "session") : null,
   };
 
   // 返回清理函数
