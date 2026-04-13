@@ -33,6 +33,8 @@ async function publish() {
   const currentVersion = packageJson.version;
   console.log(`Current version: ${currentVersion}`);
   
+  let selectedVersion = '';
+  
   try {
     // 检查是否有未提交的更改
     try {
@@ -78,12 +80,7 @@ async function publish() {
       console.log('\x1b[36m%s\x1b[0m', `使用新的版本号 ${finalVersion}`);
     }
     
-    // 更新 package.json 前，将 newVersion 替换为最终确定的 finalVersion
-    const selectedVersion = finalVersion;
-
-    // 更新 package.json
-    packageJson.version = selectedVersion;
-    fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + '\n');
+    selectedVersion = finalVersion;
     
     console.log('\x1b[36m%s\x1b[0m', `\n正在发布版本 ${selectedVersion}...`);
 
@@ -91,29 +88,45 @@ async function publish() {
     console.log('\x1b[36m%s\x1b[0m', '\n1. 执行生产构建...');
     execSync('npm run build:prod', { stdio: 'inherit' });
 
-    // 提交版本更新
-    console.log('\x1b[36m%s\x1b[0m', '\n2. 提交版本更新...');
+    // 发布到 npm（先发布，确保成功后再修改本地文件）
+    console.log('\x1b[36m%s\x1b[0m', '\n2. 发布到 npm...');
+    execSync('npm publish', { stdio: 'inherit' });
+    
+    console.log('\x1b[32m%s\x1b[0m', `\n✨ 成功发布版本 ${selectedVersion}！`);
+    
+    // 发布成功后，才开始修改本地文件和 git 操作
+    // 更新 package.json 到发布版本
+    packageJson.version = selectedVersion;
+    fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + '\n');
+    
+    console.log('\x1b[36m%s\x1b[0m', '\n3. 提交版本更新...');
     execSync('git add package.json');
     execSync(`git commit -m "chore: release v${selectedVersion}"`);
     
     // 创建标签
-    console.log('\x1b[36m%s\x1b[0m', '\n3. 创建 Git 标签...');
+    console.log('\x1b[36m%s\x1b[0m', '\n4. 创建 Git 标签...');
     execSync(`git tag v${selectedVersion}`);
     
     // 推送到远程仓库
-    console.log('\x1b[36m%s\x1b[0m', '\n4. 推送到远程仓库...');
+    console.log('\x1b[36m%s\x1b[0m', '\n5. 推送到远程仓库...');
     execSync('git push');
     execSync('git push --tags');
     
-    // 发布到 npm
-    console.log('\x1b[36m%s\x1b[0m', '\n5. 发布到 npm...');
-    execSync('npm publish', { stdio: 'inherit' });
+    // 发布成功后，自动递增版本号为下次发布做准备
+    const nextVersion = incrementVersion(selectedVersion);
+    packageJson.version = nextVersion;
+    fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + '\n');
     
-    console.log('\x1b[32m%s\x1b[0m', `\n✨ 成功发布版本 ${selectedVersion}！`);
+    console.log('\x1b[36m%s\x1b[0m', `\n6. 递增版本号到 ${nextVersion}...`);
+    execSync('git add package.json');
+    execSync(`git commit -m "chore: bump version to ${nextVersion}"`);
+    execSync('git push');
+    
+    console.log('\x1b[32m%s\x1b[0m', `\n🎉 版本 ${selectedVersion} 发布完成，下次发布将使用 ${nextVersion}！`);
   } catch (error) {
     console.error('\x1b[31m%s\x1b[0m', '\n发布失败：', error.message);
-    // 发生错误时回滚版本号
-    fs.writeFileSync(packagePath, JSON.stringify({ ...packageJson, version: currentVersion }, null, 2) + '\n');
+    // 发布失败时，不进行任何文件修改操作，确保本地状态不变
+    console.log('\x1b[33m%s\x1b[0m', '本地文件和 git 状态保持不变，请修复问题后重试。');
     process.exit(1);
   } finally {
     rl.close();
