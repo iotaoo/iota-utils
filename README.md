@@ -329,10 +329,10 @@ const tree: MyTreeNode = {
 
 // 树转扁平结构
 const flat = toFlatTree(tree);
-// 结果: 包含所有节点及其层级信息的数组
+// 结果: 包含所有节点的扁平数组
 
 // 扁平结构转树
-const restoredTree = toTreeFlat(flat);
+const restoredTree = toTreeFlat(flat, "root");
 
 // 深拷贝（完整克隆树结构）
 const clonedTree = deepClone(tree);
@@ -347,6 +347,133 @@ const foundNode = findTreeNode(tree, 5, "id");
 // 模糊搜索
 const searchResults = fuzzySearchTree(tree, "Leaf", "title");
 // 返回所有 title 包含 'Leaf' 的节点
+```
+
+#### 函数详细说明
+
+##### `toFlatTree`
+
+将树形结构转换为扁平结构，递归遍历所有节点并展平。
+
+**参数**：
+- `origin`: 树形数据源，数组形式
+
+**返回值**：
+- 包含所有节点的扁平数组
+
+**示例**：
+```typescript
+const tree = [
+  { id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }
+];
+const flat = toFlatTree(tree);
+// 结果: [{ id: 1, name: "Root" }, { id: 2, name: "Child" }]
+```
+
+##### `toTreeFlat`
+
+将扁平结构转换为树形结构，根据 parentId 关联父子关系。
+
+**参数**：
+- `origin`: 扁平数据源，数组形式
+- `parentId`: 父级ID，默认为 "root"
+
+**返回值**：
+- 转换后的树形结构
+
+**示例**：
+```typescript
+const flat = [
+  { id: 1, name: "Root", parentId: "root" },
+  { id: 2, name: "Child", parentId: 1 }
+];
+const tree = toTreeFlat(flat, "root");
+// 结果: [{ id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }]
+```
+
+##### `findTreeNode`
+
+在树形结构中查找指定节点。
+
+**参数**：
+- `origin`: 树形数据源，数组形式
+- `findValue`: 要查找的值
+- `key`: 查找的键名，默认为 "id"
+
+**返回值**：
+- 找到的节点或 null
+
+**示例**：
+```typescript
+const tree = [
+  { id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }
+];
+const node = findTreeNode(tree, 2, "id");
+// 结果: { id: 2, name: "Child" }
+```
+
+##### `fuzzySearchTree`
+
+在树形结构中模糊搜索节点，支持按指定字段搜索。
+
+**参数**：
+- `treeData`: 树形数据源，数组形式
+- `findStr`: 搜索关键字
+- `label`: 搜索的字段名，默认为 "title"
+
+**返回值**：
+- 包含匹配节点的新树形结构
+
+**示例**：
+```typescript
+const tree = [
+  { id: 1, title: "Root", children: [{ id: 2, title: "Child Node" }] }
+];
+const results = fuzzySearchTree(tree, "Child", "title");
+// 结果: [{ id: 1, title: "Root", children: [{ id: 2, title: "Child Node" }] }]
+```
+
+##### `deleteTreeNode`
+
+删除树形结构中的指定节点及其子节点，返回新的树形结构（纯函数）。
+
+**参数**：
+- `origin`: 树形数据源，数组形式
+- `id`: 要删除的节点ID
+- `key`: 节点ID的键名，默认为 "id"
+
+**返回值**：
+- 删除节点后的新树形结构
+
+**示例**：
+```typescript
+const tree = [
+  { id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }
+];
+const newTree = deleteTreeNode(tree, 2);
+// 结果: [{ id: 1, name: "Root", children: [] }]
+```
+
+##### `deepClone`
+
+深拷贝对象或数组，支持处理循环引用、特殊对象类型，并使用迭代方式避免栈溢出。
+
+**参数**：
+- `value`: 要克隆的值
+
+**返回值**：
+- 深度克隆后的值
+
+**示例**：
+```typescript
+const tree = { id: 1, name: "Root", children: [{ id: 2, name: "Child" }] };
+const clonedTree = deepClone(tree);
+// 结果: 与原树结构相同但完全独立的新对象
+
+// 处理循环引用
+const circular = { id: 1 };
+circular.self = circular;
+const clonedCircular = deepClone(circular); // 正确处理循环引用
 ```
 
 ### ⚡ 异步处理 (Async Utilities)

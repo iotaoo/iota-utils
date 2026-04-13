@@ -12,3 +12,4 @@ export const generateString = (length: number = 8): string => {
 
   return result.charAt(0).toUpperCase() + result.slice(1); // Ensure it starts with a letter
 };
+
