@@ -1,8 +1,8 @@
 // ./`rollup.config.js`
 import path from "path";
 import babel from "@rollup/plugin-babel";
-import commonjs from "rollup-plugin-commonjs";
-import sourceMaps from "rollup-plugin-sourcemaps";
+import commonjs from "@rollup/plugin-commonjs";
+import sourceMaps from "rollup-plugin-sourcemaps2";
 import resolve from "@rollup/plugin-node-resolve";
 import typescript from "rollup-plugin-typescript2";
 import livereload from "rollup-plugin-livereload"; // hot
@@ -31,16 +31,13 @@ export default {
   plugins: [
     resolve({
       // 将自定义选项传递给解析插件
-      customResolveOptions: {
-        moduleDirectory: "node_modules",
-      },
+      moduleDirectories: ["node_modules"],
     }),
     commonjs(),
     typescript(),
     sourceMaps(),
     livereload(),
     babel({
-      runtimeHelpers: true,
       // 只转换源代码，不运行外部依赖
       exclude: "node_modules/**",
       babelHelpers: "bundled",

@@ -1,10 +1,11 @@
 // rollup.config.prod.js
 import path from "path";
 import babel from "@rollup/plugin-babel";
-import commonjs from "rollup-plugin-commonjs";
-import sourceMaps from "rollup-plugin-sourcemaps";
+import commonjs from "@rollup/plugin-commonjs";
+import sourceMaps from "rollup-plugin-sourcemaps2";
 import resolve from "@rollup/plugin-node-resolve";
 import typescript from "rollup-plugin-typescript2";
+import terser from "@rollup/plugin-terser";
 
 export default {
   input: "./src/index.ts",
@@ -28,17 +29,15 @@ export default {
 
   plugins: [
     resolve({
-      customResolveOptions: {
-        moduleDirectory: "node_modules",
-      },
+      moduleDirectories: ["node_modules"],
     }),
     commonjs(),
     typescript(),
     sourceMaps(),
     babel({
-      runtimeHelpers: true,
       exclude: "node_modules/**",
       babelHelpers: "bundled",
     }),
+    terser(),
   ],
 };
