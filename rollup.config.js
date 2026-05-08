@@ -23,14 +23,13 @@ export default {
       name: "iota-utools",
       dir: path.join("lib/es"),
       format: "es",
-      preserveModules: true, // 保留模块结构
-      preserveModulesRoot: "src", // 将保留的模块放在根级别的此路径下
+      preserveModules: true,
+      preserveModulesRoot: "src",
     },
   ],
 
   plugins: [
     resolve({
-      // 将自定义选项传递给解析插件
       moduleDirectories: ["node_modules"],
     }),
     commonjs(),
@@ -38,7 +37,6 @@ export default {
     sourceMaps(),
     livereload(),
     babel({
-      // 只转换源代码，不运行外部依赖
       exclude: "node_modules/**",
       babelHelpers: "bundled",
     }),

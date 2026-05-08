@@ -87,42 +87,42 @@ describe("utools", () => {
 // errorCatch / wrapper tests
 // ------------------------
 
-describe('errorCatch utilities', () => {
-  test('sync function returns value', async () => {
+describe("errorCatch utilities", () => {
+  test("sync function returns value", async () => {
     const fn = (x: number) => x * 2;
     const [err, data] = await catchError(fn, 5);
     expect(err).toBeNull();
     expect(data).toBe(10);
   });
 
-  test('sync function throws', async () => {
+  test("sync function throws", async () => {
     const fn = () => {
-      throw new Error('fail');
+      throw new Error("fail");
     };
     const [err, data] = await catchError(fn);
     expect(err).toBeInstanceOf(Error);
-    expect(err?.message).toBe('fail');
+    expect(err?.message).toBe("fail");
     expect(data).toBeUndefined();
   });
 
-  test('async function resolves', async () => {
+  test("async function resolves", async () => {
     const fn = async (a: string) => `hello ${a}`;
-    const [err, data] = await catchError(fn, 'world');
+    const [err, data] = await catchError(fn, "world");
     expect(err).toBeNull();
-    expect(data).toBe('hello world');
+    expect(data).toBe("hello world");
   });
 
-  test('async function rejects', async () => {
+  test("async function rejects", async () => {
     const fn = async () => {
-      throw 'oops';
+      throw "oops";
     };
     const [err, data] = await catchError(fn);
     expect(err).toBeInstanceOf(Error);
-    expect(err?.message).toBe('oops');
+    expect(err?.message).toBe("oops");
     expect(data).toBeUndefined();
   });
 
-  test('wrapped function behaves the same', () => {
+  test("wrapped function behaves the same", () => {
     const original = (n: number) => n + 1;
     const wrapped = wrapCatch(original);
     const [err, data] = wrapped(9);
@@ -130,37 +130,41 @@ describe('errorCatch utilities', () => {
     expect(data).toBe(10);
   });
 
-  test('unified catchError for sync fn', () => {
+  test("unified catchError for sync fn", () => {
     const syncFn = (x: number) => x * 2;
     const [err, data] = catchError(syncFn, 5);
     expect(err).toBeNull();
     expect(data).toBe(10);
   });
 
-  test('unified catchError for async fn', async () => {
+  test("unified catchError for async fn", async () => {
     const asyncFn = async (x: number) => x * 2;
     const [err, data] = await catchError(asyncFn, 5);
     expect(err).toBeNull();
     expect(data).toBe(10);
   });
 
-  test('unified catchError sync error', () => {
-    const syncFn = () => { throw new Error('sync error'); };
+  test("unified catchError sync error", () => {
+    const syncFn = () => {
+      throw new Error("sync error");
+    };
     const [err, data] = catchError(syncFn);
     expect(err).toBeInstanceOf(Error);
-    expect(err?.message).toBe('sync error');
+    expect(err?.message).toBe("sync error");
     expect(data).toBeUndefined();
   });
 
-  test('unified catchError async error', async () => {
-    const asyncFn = async () => { throw new Error('async error'); };
+  test("unified catchError async error", async () => {
+    const asyncFn = async () => {
+      throw new Error("async error");
+    };
     const [err, data] = await catchError(asyncFn);
     expect(err).toBeInstanceOf(Error);
-    expect(err?.message).toBe('async error');
+    expect(err?.message).toBe("async error");
     expect(data).toBeUndefined();
   });
 
-  test('sync wrapped function', () => {
+  test("sync wrapped function", () => {
     const original = (n: number) => n + 1;
     const wrapped = wrapCatch(original);
     const [err, data] = wrapped(9);
@@ -168,7 +172,7 @@ describe('errorCatch utilities', () => {
     expect(data).toBe(10);
   });
 
-  test('unified wrapCatch for sync fn', () => {
+  test("unified wrapCatch for sync fn", () => {
     const syncFn = (x: number) => x * 2;
     const wrapped = wrapCatch(syncFn);
     const result = wrapped(5);
@@ -179,7 +183,7 @@ describe('errorCatch utilities', () => {
     expect(data).toBe(10);
   });
 
-  test('unified wrapCatch for async fn', async () => {
+  test("unified wrapCatch for async fn", async () => {
     const asyncFn = async (x: number) => x * 2;
     const wrapped = wrapCatch(asyncFn);
     const result = wrapped(5);

@@ -16,19 +16,13 @@ export function catchError<F extends (...args: any[]) => Promise<any>>(
   fn: F,
   ...args: Parameters<F>
 ): Promise<[Error | null, Awaited<ReturnType<F>> | undefined]>;
-export function catchError<F extends (...args: any[]) => any>(
-  fn: F,
-  ...args: Parameters<F>
-): any {
+export function catchError<F extends (...args: any[]) => any>(fn: F, ...args: Parameters<F>): any {
   try {
     const result = fn(...args);
     if (result instanceof Promise) {
       return result
         .then((data) => [null, data])
-        .catch((err) => [
-          err instanceof Error ? err : new Error(String(err)),
-          undefined,
-        ]);
+        .catch((err) => [err instanceof Error ? err : new Error(String(err)), undefined]);
     } else {
       return [null, result];
     }
@@ -46,17 +40,16 @@ export function catchError<F extends (...args: any[]) => any>(
  * @param fn 需要包装的函数
  * @returns 包装后的函数
  */
+
+// 类型导出（方便外部复用）
+export type ErrorResult<T> = [Error | null, T | undefined];
+
 export function wrapCatch<F extends (...args: any[]) => any>(
   fn: F,
 ): (...args: Parameters<F>) => [Error | null, ReturnType<F> | undefined];
 export function wrapCatch<F extends (...args: any[]) => Promise<any>>(
   fn: F,
 ): (...args: Parameters<F>) => Promise<[Error | null, Awaited<ReturnType<F>> | undefined]>;
-export function wrapCatch<F extends (...args: any[]) => any>(
-  fn: F,
-): (...args: Parameters<F>) => any {
+export function wrapCatch<F extends (...args: any[]) => any>(fn: F): (...args: Parameters<F>) => any {
   return (...args: Parameters<F>) => catchError(fn, ...args);
 }
-
-// 类型导出（方便外部复用）
-export type ErrorResult<T> = [Error | null, T | undefined];
