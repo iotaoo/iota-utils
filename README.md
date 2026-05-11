@@ -1,6 +1,6 @@
 # IOTA Utils
 
-一个功能丰富、类型安全的 JavaScript/TypeScript 工具库，专为现代 Web 开发而设计。我精心打造了这套工具集，旨在提供高效、可靠且易用的解决方案。
+该项目是个人项目中常用的工具函数库，使用需谨慎， 函数不定期进行修改、类型安全的 JavaScript/TypeScript 工具库，专为现代 Web 开发而设计。
 
 ## 核心特性
 
@@ -36,6 +36,35 @@ const [err, data] = await catchError(async () => {
   return await fetch("/api/data").then((r) => r.json());
 });
 ```
+
+## 相关项目
+
+### 🚀 iota-react-admin - React 后台管理系统模版
+
+一个功能完善的 React 后台管理系统模版，展示了如何在实际项目中使用 `iota-utils` 工具库。
+
+**项目地址**: [https://github.com/iotaoo/iota-react-admin](https://github.com/iotaoo/iota-react-admin)
+
+**主要特性**：
+
+- 基于 React 18 + TypeScript 构建
+- 完整的权限管理系统
+- 响应式布局设计
+- 丰富的组件库
+- 集成 `iota-utils` 的实际应用示例
+
+### 🚀 iota-fetch - Axios二次封装
+
+一个功能完善的 Axios二次封装 工具库。
+
+**项目地址**: [https://github.com/iotaoo/iota-fetch](https://github.com/iotaoo/iota-fetch)
+
+**主要特性**：
+
+- 传统的快捷使用方式
+- 保留 Axios 的所有功能
+
+
 
 ## 功能模块详解
 
@@ -356,12 +385,15 @@ const searchResults = fuzzySearchTree(tree, "Leaf", "title");
 将树形结构转换为扁平结构，递归遍历所有节点并展平。
 
 **参数**：
+
 - `origin`: 树形数据源，数组形式
 
 **返回值**：
+
 - 包含所有节点的扁平数组
 
 **示例**：
+
 ```typescript
 const tree = [
   { id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }
@@ -375,13 +407,16 @@ const flat = toFlatTree(tree);
 将扁平结构转换为树形结构，根据 parentId 关联父子关系。
 
 **参数**：
+
 - `origin`: 扁平数据源，数组形式
 - `parentId`: 父级ID，默认为 "root"
 
 **返回值**：
+
 - 转换后的树形结构
 
 **示例**：
+
 ```typescript
 const flat = [
   { id: 1, name: "Root", parentId: "root" },
@@ -396,14 +431,17 @@ const tree = toTreeFlat(flat, "root");
 在树形结构中查找指定节点。
 
 **参数**：
+
 - `origin`: 树形数据源，数组形式
 - `findValue`: 要查找的值
 - `key`: 查找的键名，默认为 "id"
 
 **返回值**：
+
 - 找到的节点或 null
 
 **示例**：
+
 ```typescript
 const tree = [
   { id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }
@@ -417,14 +455,17 @@ const node = findTreeNode(tree, 2, "id");
 在树形结构中模糊搜索节点，支持按指定字段搜索。
 
 **参数**：
+
 - `treeData`: 树形数据源，数组形式
 - `findStr`: 搜索关键字
 - `label`: 搜索的字段名，默认为 "title"
 
 **返回值**：
+
 - 包含匹配节点的新树形结构
 
 **示例**：
+
 ```typescript
 const tree = [
   { id: 1, title: "Root", children: [{ id: 2, title: "Child Node" }] }
@@ -438,14 +479,17 @@ const results = fuzzySearchTree(tree, "Child", "title");
 删除树形结构中的指定节点及其子节点，返回新的树形结构（纯函数）。
 
 **参数**：
+
 - `origin`: 树形数据源，数组形式
 - `id`: 要删除的节点ID
 - `key`: 节点ID的键名，默认为 "id"
 
 **返回值**：
+
 - 删除节点后的新树形结构
 
 **示例**：
+
 ```typescript
 const tree = [
   { id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }
@@ -459,12 +503,15 @@ const newTree = deleteTreeNode(tree, 2);
 深拷贝对象或数组，支持处理循环引用、特殊对象类型，并使用迭代方式避免栈溢出。
 
 **参数**：
+
 - `value`: 要克隆的值
 
 **返回值**：
+
 - 深度克隆后的值
 
 **示例**：
+
 ```typescript
 const tree = { id: 1, name: "Root", children: [{ id: 2, name: "Child" }] };
 const clonedTree = deepClone(tree);
@@ -668,6 +715,56 @@ const debouncedAsyncSave = debounce(async (data: any) => {
   }
 }, 500);
 ```
+
+### 🎨 水印工具 (Watermark)
+
+灵活的页面水印解决方案，支持自定义样式和容器。
+
+```typescript
+import { watermark } from "iota-utils";
+
+// 设置全屏水印
+watermark.set("机密文件 - 请勿外传");
+
+// 自定义水印样式
+watermark.setOptions({
+  width: 400,
+  height: 200,
+  fontSize: 18,
+  fontFamily: "Arial",
+  color: "rgba(255, 0, 0, 0.15)",
+  rotate: -30,
+  zIndex: 99999,
+});
+
+// 在指定容器中设置水印
+const container = document.getElementById("content-area");
+watermark.set("内部文档", container);
+
+// 清除所有水印
+watermark.clear();
+```
+
+#### 配置选项
+
+```typescript
+interface WatermarkOptions {
+  width?: number;      // 水印宽度，默认 300
+  height?: number;     // 水印高度，默认 180
+  fontSize?: number;   // 字体大小，默认 15
+  fontFamily?: string; // 字体，默认 "Vedana"
+  color?: string;     // 颜色，默认 "rgba(0, 0, 0, 0.1)"
+  rotate?: number;     // 旋转角度，默认 -40
+  zIndex?: number;    // 层级，默认 100000
+}
+```
+
+#### 使用场景
+
+- **文档保护**：在敏感文档页面添加水印
+- **版权保护**：在图片或内容区域添加版权水印
+- **安全审计**：在管理后台添加用户信息水印
+- **临时标记**：在预览或测试环境添加标记水印
 
 ## 类型定义
 

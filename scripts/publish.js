@@ -1,136 +1,180 @@
 #!/usr/bin/env node
 
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import readline from 'readline';
-import { execSync } from 'child_process';
+const { execSync, exec } = require('child_process');
+const fs = require('fs');
+const path = require('path');
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const packagePath = path.join(__dirname, '../package.json');
-const packageJson = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
-
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout
-});
-
-// 解析版本号并增加最后一位
-function incrementVersion(version) {
-  const parts = version.split('.');
-  parts[2] = parseInt(parts[2]) + 1;
-  return parts.join('.');
+// 检查是否在项目根目录
+if (!fs.existsSync('package.json')) {
+  console.error('Error: package.json not found. Please run this script in the project root directory.');
+  process.exit(1);
 }
 
-// 验证版本号格式
-function isValidVersion(version) {
-  return /^\d+\.\d+\.\d+$/.test(version);
-}
+// 读取 package.json
+const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+const currentVersion = packageJson.version;
 
-async function publish() {
-  const currentVersion = packageJson.version;
-  console.log(`Current version: ${currentVersion}`);
-  
-  let selectedVersion = '';
-  
+console.log('📦 iota-fetch Release Script');
+console.log('============================');
+console.log(`Current version: ${currentVersion}`);
+console.log('');
+
+// 检查代码是否有更新
+function checkCodeUpdates() {
+  console.log('🔍 Checking for code updates...');
   try {
-    // 检查是否有未提交的更改
-    try {
-      execSync('git diff --quiet && git diff --staged --quiet');
-    } catch (e) {
-      console.error('\x1b[31m%s\x1b[0m', '错误: 有未提交的更改，请先提交或存储您的更改。');
+    const status = execSync('git status --porcelain', { encoding: 'utf8' }).trim();
+    if (status) {
+      console.log('❌ Uncommitted changes found:');
+      console.log(status);
+      console.log('Please commit or stash changes before releasing.');
       process.exit(1);
     }
-
-    // 获取新版本号
-    const newVersion = await new Promise((resolve) => {
-      rl.question(`Enter new version (press Enter for ${incrementVersion(currentVersion)}): `, (input) => {
-        const version = input.trim() || incrementVersion(currentVersion);
-        if (!isValidVersion(version)) {
-          console.error('\x1b[31m%s\x1b[0m', '错误: 版本号格式无效，请使用 x.x.x 格式');
-          rl.close();
-          process.exit(1);
-        }
-        resolve(version);
-      });
-    });
-
-    // 检查标签是否已存在，如果已存在则自动递增版本号直到找到可用的
-    let finalVersion = newVersion;
-    while (true) {
-      let exists = false;
-      try {
-        const list = execSync(`git tag --list v${finalVersion}`, {
-          stdio: ['pipe', 'pipe', 'ignore']
-        }).toString().trim();
-        exists = !!list;
-      } catch (e) {
-        // git 不可用或者命令失败时跳出循环，后续步骤会报错
-        break;
-      }
-      if (!exists) break;
-      const bumped = incrementVersion(finalVersion);
-      console.warn('\x1b[33m%s\x1b[0m', `版本 ${finalVersion} 的标签已存在，自动升级到 ${bumped}`);
-      finalVersion = bumped;
-    }
-
-    if (finalVersion !== newVersion) {
-      console.log('\x1b[36m%s\x1b[0m', `使用新的版本号 ${finalVersion}`);
-    }
-    
-    selectedVersion = finalVersion;
-    
-    console.log('\x1b[36m%s\x1b[0m', `\n正在发布版本 ${selectedVersion}...`);
-
-    // 执行生产构建
-    console.log('\x1b[36m%s\x1b[0m', '\n1. 执行生产构建...');
-    execSync('npm run build:prod', { stdio: 'inherit' });
-
-    // 发布到 npm（先发布，确保成功后再修改本地文件）
-    console.log('\x1b[36m%s\x1b[0m', '\n2. 发布到 npm...');
-    execSync('npm publish', { stdio: 'inherit' });
-    
-    console.log('\x1b[32m%s\x1b[0m', `\n✨ 成功发布版本 ${selectedVersion}！`);
-    
-    // 发布成功后，才开始修改本地文件和 git 操作
-    // 更新 package.json 到发布版本
-    packageJson.version = selectedVersion;
-    fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + '\n');
-    
-    console.log('\x1b[36m%s\x1b[0m', '\n3. 提交版本更新...');
-    execSync('git add package.json');
-    execSync(`git commit -m "chore: release v${selectedVersion}"`);
-    
-    // 创建标签
-    console.log('\x1b[36m%s\x1b[0m', '\n4. 创建 Git 标签...');
-    execSync(`git tag v${selectedVersion}`);
-    
-    // 推送到远程仓库
-    console.log('\x1b[36m%s\x1b[0m', '\n5. 推送到远程仓库...');
-    execSync('git push');
-    execSync('git push --tags');
-    
-    // 发布成功后，自动递增版本号为下次发布做准备
-    const nextVersion = incrementVersion(selectedVersion);
-    packageJson.version = nextVersion;
-    fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + '\n');
-    
-    console.log('\x1b[36m%s\x1b[0m', `\n6. 递增版本号到 ${nextVersion}...`);
-    execSync('git add package.json');
-    execSync(`git commit -m "chore: bump version to ${nextVersion}"`);
-    execSync('git push');
-    
-    console.log('\x1b[32m%s\x1b[0m', `\n🎉 版本 ${selectedVersion} 发布完成，下次发布将使用 ${nextVersion}！`);
+    console.log('✅ No uncommitted changes.');
   } catch (error) {
-    console.error('\x1b[31m%s\x1b[0m', '\n发布失败：', error.message);
-    // 发布失败时，不进行任何文件修改操作，确保本地状态不变
-    console.log('\x1b[33m%s\x1b[0m', '本地文件和 git 状态保持不变，请修复问题后重试。');
+    console.error('❌ Error checking git status:', error.message);
     process.exit(1);
-  } finally {
-    rl.close();
   }
 }
 
-publish();
+// 检查 npm 是否登录
+function checkNpmLogin() {
+  console.log('🔍 Checking npm login status...');
+  try {
+    execSync('npm whoami', { encoding: 'utf8' });
+    console.log('✅ Logged in to npm.');
+  } catch (error) {
+    console.error('❌ Not logged in to npm. Please run npm login.');
+    process.exit(1);
+  }
+}
+
+// 显示当前仓库版本
+function showRepoVersion() {
+  console.log('🔍 Checking repository version...');
+  try {
+    const latestTag = execSync('git describe --tags --abbrev=0 2>/dev/null || echo "No tags found"', { encoding: 'utf8' }).trim();
+    console.log(`Repository latest tag: ${latestTag}`);
+  } catch (error) {
+    console.log('⚠️  No git tags found.');
+  }
+}
+
+// 选择版本升级类型
+function selectVersionType() {
+  return new Promise((resolve) => {
+    console.log('');
+    console.log('📈 Select version upgrade type:');
+    console.log('1. Patch (0.0.x) - Bug fixes, backward compatible');
+    console.log('2. Minor (0.x.0) - New features, backward compatible');
+    console.log('3. Major (x.0.0) - Breaking changes');
+    console.log('');
+    
+    process.stdout.write('Enter your choice (1-3): ');
+    process.stdin.resume();
+    process.stdin.setEncoding('utf8');
+    
+    process.stdin.on('data', (input) => {
+      const choice = input.trim();
+      process.stdin.pause();
+      
+      switch (choice) {
+        case '1':
+          resolve('patch');
+          break;
+        case '2':
+          resolve('minor');
+          break;
+        case '3':
+          resolve('major');
+          break;
+        default:
+          console.error('❌ Invalid choice. Please enter 1, 2, or 3.');
+          process.exit(1);
+      }
+    });
+  });
+}
+
+// 升级版本
+function upgradeVersion(type) {
+  console.log(`📈 Upgrading version (${type})...`);
+  try {
+    execSync(`npm version ${type}`, { stdio: 'inherit' });
+    console.log('✅ Version upgraded successfully.');
+  } catch (error) {
+    console.error('❌ Error upgrading version:', error.message);
+    process.exit(1);
+  }
+}
+
+// 构建项目
+function buildProject() {
+  console.log('🔨 Building project...');
+  try {
+    execSync('npm run build', { stdio: 'inherit' });
+    console.log('✅ Build completed successfully.');
+  } catch (error) {
+    console.error('❌ Build failed:', error.message);
+    process.exit(1);
+  }
+}
+
+// 发布到 npm
+function publishToNpm() {
+  console.log('📤 Publishing to npm...');
+  try {
+    execSync('npm publish', { stdio: 'inherit' });
+    console.log('✅ Published to npm successfully.');
+  } catch (error) {
+    console.error('❌ Publish failed:', error.message);
+    process.exit(1);
+  }
+}
+
+// 显示远程包版本
+function showRemoteVersion() {
+  console.log('🔍 Checking remote package version...');
+  try {
+    const version = execSync('npm show iota-fetch version', { encoding: 'utf8' }).trim();
+    console.log(`✅ Remote package version: ${version}`);
+  } catch (error) {
+    console.log('⚠️  Could not check remote package version.');
+  }
+}
+
+// 主流程
+async function main() {
+  try {
+    checkCodeUpdates();
+    console.log('');
+    
+    checkNpmLogin();
+    console.log('');
+    
+    showRepoVersion();
+    console.log('');
+    
+    const versionType = await selectVersionType();
+    console.log('');
+    
+    upgradeVersion(versionType);
+    console.log('');
+    
+    buildProject();
+    console.log('');
+    
+    publishToNpm();
+    console.log('');
+    
+    showRemoteVersion();
+    console.log('');
+    
+    console.log('🎉 Release completed successfully!');
+  } catch (error) {
+    console.error('❌ Release failed:', error.message);
+    process.exit(1);
+  }
+}
+
+main();
