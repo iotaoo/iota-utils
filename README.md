@@ -1,6 +1,6 @@
 # IOTA Utils
 
-该项目是个人项目中常用的工具函数库，使用需谨慎， 函数不定期进行修改、类型安全的 JavaScript/TypeScript 工具库，专为现代 Web 开发而设计。
+该项目是个人项目中常用的工具函数库，使用需谨慎， 函数不定期进行修改、类型安全的 JavaScript/TypeScript 工具库，使用请谨慎或注意更新日志。
 
 ## 核心特性
 
@@ -63,8 +63,6 @@ const [err, data] = await catchError(async () => {
 
 - 传统的快捷使用方式
 - 保留 Axios 的所有功能
-
-
 
 ## 功能模块详解
 
@@ -293,12 +291,7 @@ import { format, parmas } from "iota-utils";
 const greeting = format("Hello, {0}! Welcome to {1}.", "John", "our app");
 // 结果: 'Hello, John! Welcome to our app.'
 
-const message = format(
-  "User {0} scored {1} points in {2}.",
-  "Alice",
-  95,
-  "Math",
-);
+const message = format("User {0} scored {1} points in {2}.", "Alice", 95, "Math");
 // 结果: 'User Alice scored 95 points in Math.'
 
 // 查询字符串处理
@@ -395,9 +388,7 @@ const searchResults = fuzzySearchTree(tree, "Leaf");
 **示例**：
 
 ```typescript
-const tree = [
-  { id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }
-];
+const tree = [{ id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }];
 const flat = toFlatTree(tree);
 // 结果: [{ id: 1, name: "Root" }, { id: 2, name: "Child" }]
 ```
@@ -420,7 +411,7 @@ const flat = toFlatTree(tree);
 ```typescript
 const flat = [
   { id: 1, name: "Root", parentId: "root" },
-  { id: 2, name: "Child", parentId: 1 }
+  { id: 2, name: "Child", parentId: 1 },
 ];
 const tree = toTreeFlat(flat, "root");
 // 结果: [{ id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }]
@@ -443,9 +434,7 @@ const tree = toTreeFlat(flat, "root");
 **示例**：
 
 ```typescript
-const tree = [
-  { id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }
-];
+const tree = [{ id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }];
 const node = findTreeNode(tree, 2, "id");
 // 结果: { id: 2, name: "Child" }
 ```
@@ -469,17 +458,13 @@ const node = findTreeNode(tree, 2, "id");
 **示例**：
 
 ```typescript
-const tree = [
-  { id: 1, title: "Root", children: [{ id: 2, title: "Child Node" }] }
-];
+const tree = [{ id: 1, title: "Root", children: [{ id: 2, title: "Child Node" }] }];
 const results = fuzzySearchTree(tree, "Child");
 // 结果: [{ id: 1, title: "Root", children: [{ id: 2, title: "Child Node" }] }]
 ```
 
 ```typescript
-const tree = [
-  { id: 1, name: "Root", nodes: [{ id: 2, name: "Child Node" }] }
-];
+const tree = [{ id: 1, name: "Root", nodes: [{ id: 2, name: "Child Node" }] }];
 const results = fuzzySearchTree(tree, "Child", { labelKey: "name", childrenKey: "nodes" });
 // 结果: [{ id: 1, name: "Root", nodes: [{ id: 2, name: "Child Node" }] }]
 ```
@@ -501,9 +486,7 @@ const results = fuzzySearchTree(tree, "Child", { labelKey: "name", childrenKey: 
 **示例**：
 
 ```typescript
-const tree = [
-  { id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }
-];
+const tree = [{ id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }];
 const newTree = deleteTreeNode(tree, 2);
 // 结果: [{ id: 1, name: "Root", children: [] }]
 ```
@@ -594,14 +577,9 @@ async function uploadLargeFile(file: File) {
   const UPLOAD_URL = "https://api.example.com/upload";
 
   try {
-    const result = await uploadSlice(
-      file,
-      CHUNK_SIZE,
-      UPLOAD_URL,
-      (progress: number) => {
-        console.log(`Upload progress: ${progress}%`);
-      },
-    );
+    const result = await uploadSlice(file, CHUNK_SIZE, UPLOAD_URL, (progress: number) => {
+      console.log(`Upload progress: ${progress}%`);
+    });
 
     if (result.finish) {
       console.log("Upload completed successfully!");
@@ -689,20 +667,14 @@ class FileUploader {
       try {
         const token = await this.getValidToken();
 
-        const result = await uploadSlice(
-          file,
-          CHUNK_SIZE,
-          UPLOAD_URL,
-          onProgress,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "X-File-Name": encodeURIComponent(file.name),
-              "X-File-Size": file.size.toString(),
-              "Content-Type": "multipart/form-data",
-            },
+        const result = await uploadSlice(file, CHUNK_SIZE, UPLOAD_URL, onProgress, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "X-File-Name": encodeURIComponent(file.name),
+            "X-File-Size": file.size.toString(),
+            "Content-Type": "multipart/form-data",
           },
-        );
+        });
 
         if (result.finish) {
           // 所有切片上传成功，通知服务器合并
@@ -711,12 +683,12 @@ class FileUploader {
         } else {
           // 部分切片失败，重试失败的切片
           console.warn(`Upload incomplete. Failed chunks: ${result.failedSlices.length}`);
-          
+
           if (retries < MAX_RETRIES - 1) {
             retries++;
             console.log(`Retrying... Attempt ${retries}/${MAX_RETRIES}`);
             // 等待一段时间后重试
-            await new Promise(resolve => setTimeout(resolve, 1000 * retries));
+            await new Promise((resolve) => setTimeout(resolve, 1000 * retries));
           } else {
             return {
               success: false,
@@ -726,11 +698,11 @@ class FileUploader {
         }
       } catch (error) {
         console.error("Upload error:", error);
-        
+
         if (retries < MAX_RETRIES - 1) {
           retries++;
           console.log(`Retrying... Attempt ${retries}/${MAX_RETRIES}`);
-          await new Promise(resolve => setTimeout(resolve, 1000 * retries));
+          await new Promise((resolve) => setTimeout(resolve, 1000 * retries));
         } else {
           return {
             success: false,
@@ -845,7 +817,14 @@ class ResumableUploader {
       formData.append("totalSlices", totalSlices.toString());
 
       try {
-        await this.uploadChunk(formData, UPLOAD_URL, token, onProgress, uploadedSlices, totalSlices);
+        await this.uploadChunk(
+          formData,
+          UPLOAD_URL,
+          token,
+          onProgress,
+          uploadedSlices,
+          totalSlices,
+        );
         uploadedSlices.add(index);
 
         // 保存进度到本地存储
@@ -971,14 +950,14 @@ document.getElementById("cancel-btn")?.addEventListener("click", () => uploader.
 
 ```typescript
 interface UploadConfig {
-  headers?: Record<string, string>;    // 自定义请求头（如 Token）
-  onSliceProgress?: (progress: number) => void;  // 单个切片进度回调
+  headers?: Record<string, string>; // 自定义请求头（如 Token）
+  onSliceProgress?: (progress: number) => void; // 单个切片进度回调
 }
 
 interface UploadResult {
-  finish: boolean;           // 是否全部上传成功
-  uploadedSlices: number[];  // 已上传的切片索引
-  failedSlices: number[];    // 上传失败的切片索引
+  finish: boolean; // 是否全部上传成功
+  uploadedSlices: number[]; // 已上传的切片索引
+  failedSlices: number[]; // 上传失败的切片索引
 }
 ```
 
@@ -1130,13 +1109,13 @@ watermark.clear();
 
 ```typescript
 interface WatermarkOptions {
-  width?: number;      // 水印宽度，默认 300
-  height?: number;     // 水印高度，默认 180
-  fontSize?: number;   // 字体大小，默认 15
+  width?: number; // 水印宽度，默认 300
+  height?: number; // 水印高度，默认 180
+  fontSize?: number; // 字体大小，默认 15
   fontFamily?: string; // 字体，默认 "Vedana"
-  color?: string;     // 颜色，默认 "rgba(0, 0, 0, 0.1)"
-  rotate?: number;     // 旋转角度，默认 -40
-  zIndex?: number;    // 层级，默认 100000
+  color?: string; // 颜色，默认 "rgba(0, 0, 0, 0.1)"
+  rotate?: number; // 旋转角度，默认 -40
+  zIndex?: number; // 层级，默认 100000
 }
 ```
 
