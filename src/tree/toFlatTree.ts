@@ -3,6 +3,8 @@
  * @param origin 数据源
  * @return treedata
  */
+import { TreeData } from "./models";
+
 export function toFlatTree(origin: TreeData[]) {
   return origin.reduce((res, item) => {
     const { children, ...i } = item;

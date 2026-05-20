@@ -374,7 +374,7 @@ const foundNode = findTreeNode(tree, 5, "id");
 // 返回 id 为 5 的节点
 
 // 模糊搜索
-const searchResults = fuzzySearchTree(tree, "Leaf", "title");
+const searchResults = fuzzySearchTree(tree, "Leaf");
 // 返回所有 title 包含 'Leaf' 的节点
 ```
 
@@ -458,7 +458,9 @@ const node = findTreeNode(tree, 2, "id");
 
 - `treeData`: 树形数据源，数组形式
 - `findStr`: 搜索关键字
-- `label`: 搜索的字段名，默认为 "title"
+- `options`: 搜索配置项
+  - `labelKey`: 搜索字段名，默认为 "title"
+  - `childrenKey`: 子节点字段名，默认为 "children"
 
 **返回值**：
 
@@ -470,8 +472,16 @@ const node = findTreeNode(tree, 2, "id");
 const tree = [
   { id: 1, title: "Root", children: [{ id: 2, title: "Child Node" }] }
 ];
-const results = fuzzySearchTree(tree, "Child", "title");
+const results = fuzzySearchTree(tree, "Child");
 // 结果: [{ id: 1, title: "Root", children: [{ id: 2, title: "Child Node" }] }]
+```
+
+```typescript
+const tree = [
+  { id: 1, name: "Root", nodes: [{ id: 2, name: "Child Node" }] }
+];
+const results = fuzzySearchTree(tree, "Child", { labelKey: "name", childrenKey: "nodes" });
+// 结果: [{ id: 1, name: "Root", nodes: [{ id: 2, name: "Child Node" }] }]
 ```
 
 ##### `deleteTreeNode`
@@ -572,7 +582,9 @@ const [parseErr, parsedData] = safeParseJson('{"name": "John"}');
 
 ### ⬆️ 文件上传 (Upload Utilities)
 
-大文件切片上传，支持进度回调和断点续传。
+大文件切片上传，支持进度回调、断点续传、Token 认证和失败重试机制。
+
+#### 基础用法
 
 ```typescript
 import { uploadSlice } from "iota-utils";
@@ -589,26 +601,395 @@ async function uploadLargeFile(file: File) {
       (progress: number) => {
         console.log(`Upload progress: ${progress}%`);
       },
-      {
-        headers: {
-          Authorization: "Bearer token123",
-          "X-File-Name": file.name,
-        },
-        // 其他配置...
-      },
     );
 
     if (result.finish) {
       console.log("Upload completed successfully!");
     } else {
       console.log("Some chunks failed:", result.failedSlices);
-      // 可以在这里实现重试逻辑
     }
   } catch (error) {
     console.error("Upload failed:", error);
   }
 }
 ```
+
+#### 带 Token 认证的完整示例
+
+```typescript
+import { uploadSlice } from "iota-utils";
+
+class FileUploader {
+  private token: string;
+  private refreshToken: string;
+
+  constructor() {
+    this.token = localStorage.getItem("accessToken") || "";
+    this.refreshToken = localStorage.getItem("refreshToken") || "";
+  }
+
+  // 获取 Token（支持自动刷新）
+  private async getValidToken(): Promise<string> {
+    // 检查 Token 是否过期
+    if (this.isTokenExpired(this.token)) {
+      await this.refreshAccessToken();
+    }
+    return this.token;
+  }
+
+  // 刷新 Token
+  private async refreshAccessToken(): Promise<void> {
+    try {
+      const response = await fetch("/api/auth/refresh", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ refreshToken: this.refreshToken }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        this.token = data.accessToken;
+        localStorage.setItem("accessToken", this.token);
+      } else {
+        throw new Error("Token refresh failed");
+      }
+    } catch (error) {
+      console.error("Failed to refresh token:", error);
+      // 重定向到登录页面
+      window.location.href = "/login";
+      throw error;
+    }
+  }
+
+  // 检查 Token 是否过期
+  private isTokenExpired(token: string): boolean {
+    if (!token) return true;
+    try {
+      const payload = JSON.parse(atob(token.split(".")[1]));
+      return payload.exp * 1000 < Date.now();
+    } catch {
+      return true;
+    }
+  }
+
+  // 上传文件（带 Token 和重试机制）
+  async uploadFile(
+    file: File,
+    onProgress?: (progress: number) => void,
+  ): Promise<{ success: boolean; message: string }> {
+    const CHUNK_SIZE = 2 * 1024 * 1024; // 2MB
+    const UPLOAD_URL = "/api/upload/chunk";
+    const MAX_RETRIES = 3; // 最大重试次数
+
+    let retries = 0;
+
+    while (retries < MAX_RETRIES) {
+      try {
+        const token = await this.getValidToken();
+
+        const result = await uploadSlice(
+          file,
+          CHUNK_SIZE,
+          UPLOAD_URL,
+          onProgress,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "X-File-Name": encodeURIComponent(file.name),
+              "X-File-Size": file.size.toString(),
+              "Content-Type": "multipart/form-data",
+            },
+          },
+        );
+
+        if (result.finish) {
+          // 所有切片上传成功，通知服务器合并
+          await this.mergeChunks(file);
+          return { success: true, message: "Upload completed" };
+        } else {
+          // 部分切片失败，重试失败的切片
+          console.warn(`Upload incomplete. Failed chunks: ${result.failedSlices.length}`);
+          
+          if (retries < MAX_RETRIES - 1) {
+            retries++;
+            console.log(`Retrying... Attempt ${retries}/${MAX_RETRIES}`);
+            // 等待一段时间后重试
+            await new Promise(resolve => setTimeout(resolve, 1000 * retries));
+          } else {
+            return {
+              success: false,
+              message: `Upload failed after ${MAX_RETRIES} attempts. Failed chunks: ${result.failedSlices.join(", ")}`,
+            };
+          }
+        }
+      } catch (error) {
+        console.error("Upload error:", error);
+        
+        if (retries < MAX_RETRIES - 1) {
+          retries++;
+          console.log(`Retrying... Attempt ${retries}/${MAX_RETRIES}`);
+          await new Promise(resolve => setTimeout(resolve, 1000 * retries));
+        } else {
+          return {
+            success: false,
+            message: `Upload failed: ${error instanceof Error ? error.message : "Unknown error"}`,
+          };
+        }
+      }
+    }
+
+    return { success: false, message: "Upload failed" };
+  }
+
+  // 通知服务器合并切片
+  private async mergeChunks(file: File): Promise<void> {
+    const token = await this.getValidToken();
+    const fileId = file.name + "-" + file.size;
+
+    const response = await fetch("/api/upload/merge", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        fileName: file.name,
+        fileId: fileId,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to merge chunks");
+    }
+  }
+}
+
+// 使用示例
+const uploader = new FileUploader();
+
+async function handleFileSelect(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+
+  if (!file) return;
+
+  // 显示进度条
+  const progressBar = document.getElementById("progress-bar") as HTMLProgressElement;
+  const statusText = document.getElementById("status-text");
+
+  const result = await uploader.uploadFile(file, (progress) => {
+    progressBar.value = progress;
+    if (statusText) {
+      statusText.textContent = `Uploading... ${progress.toFixed(1)}%`;
+    }
+  });
+
+  if (result.success) {
+    if (statusText) statusText.textContent = "Upload completed!";
+    alert("File uploaded successfully!");
+  } else {
+    if (statusText) statusText.textContent = result.message;
+    alert(`Upload failed: ${result.message}`);
+  }
+}
+```
+
+#### 带暂停/恢复功能的上传
+
+```typescript
+import { uploadSlice } from "iota-utils";
+
+class ResumableUploader {
+  private abortController: AbortController | null = null;
+  private isPaused = false;
+  private pauseResolve: (() => void) | null = null;
+
+  // 上传文件（支持暂停）
+  async uploadFile(
+    file: File,
+    onProgress?: (progress: number) => void,
+  ): Promise<{ finish: boolean; uploadedSlices: number[]; failedSlices: number[] }> {
+    const CHUNK_SIZE = 1024 * 1024; // 1MB
+    const UPLOAD_URL = "/api/upload/chunk";
+    const token = localStorage.getItem("accessToken") || "";
+
+    const totalSlices = Math.ceil(file.size / CHUNK_SIZE);
+    const fileId = file.name + "-" + file.size;
+    const localStorageKey = `uploaded-slices-${fileId}`;
+
+    // 加载已上传的切片
+    const savedSlices = localStorage.getItem(localStorageKey);
+    const uploadedSlices = new Set<number>(savedSlices ? JSON.parse(savedSlices) : []);
+    const failedSlices: number[] = [];
+
+    for (let index = 0; index < totalSlices; index++) {
+      // 检查是否暂停
+      if (this.isPaused) {
+        await this.waitForResume();
+      }
+
+      if (uploadedSlices.has(index)) {
+        continue;
+      }
+
+      const start = index * CHUNK_SIZE;
+      const end = Math.min(start + CHUNK_SIZE, file.size);
+      const slice = file.slice(start, end);
+
+      const formData = new FormData();
+      formData.append("file", slice);
+      formData.append("fileId", fileId);
+      formData.append("index", index.toString());
+      formData.append("totalSlices", totalSlices.toString());
+
+      try {
+        await this.uploadChunk(formData, UPLOAD_URL, token, onProgress, uploadedSlices, totalSlices);
+        uploadedSlices.add(index);
+
+        // 保存进度到本地存储
+        localStorage.setItem(localStorageKey, JSON.stringify(Array.from(uploadedSlices)));
+      } catch (error) {
+        console.error(`Chunk ${index} upload failed:`, error);
+        failedSlices.push(index);
+      }
+    }
+
+    // 上传完成，清理本地存储
+    if (failedSlices.length === 0) {
+      localStorage.removeItem(localStorageKey);
+    }
+
+    return {
+      finish: failedSlices.length === 0,
+      uploadedSlices: Array.from(uploadedSlices),
+      failedSlices,
+    };
+  }
+
+  // 上传单个切片
+  private async uploadChunk(
+    formData: FormData,
+    uploadUrl: string,
+    token: string,
+    onProgress?: (progress: number) => void,
+    uploadedSlices?: Set<number>,
+    totalSlices?: number,
+  ): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      this.abortController = new AbortController();
+
+      xhr.open("POST", uploadUrl, true);
+      xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable && onProgress && uploadedSlices && totalSlices) {
+          const chunkProgress = event.loaded / event.total;
+          const totalProgress = ((uploadedSlices.size + chunkProgress) / totalSlices) * 100;
+          onProgress(totalProgress);
+        }
+      };
+
+      xhr.onload = () => {
+        if (xhr.status === 200) {
+          resolve();
+        } else {
+          reject(new Error(`Upload failed: ${xhr.status}`));
+        }
+      };
+
+      xhr.onerror = () => reject(new Error("Network error"));
+      xhr.onabort = () => reject(new Error("Upload aborted"));
+
+      // 监听取消信号
+      this.abortController.signal.addEventListener("abort", () => {
+        xhr.abort();
+      });
+
+      xhr.send(formData);
+    });
+  }
+
+  // 暂停上传
+  pause(): void {
+    this.isPaused = true;
+    console.log("Upload paused");
+  }
+
+  // 恢复上传
+  resume(): void {
+    this.isPaused = false;
+    if (this.pauseResolve) {
+      this.pauseResolve();
+      this.pauseResolve = null;
+    }
+    console.log("Upload resumed");
+  }
+
+  // 取消上传
+  cancel(): void {
+    if (this.abortController) {
+      this.abortController.abort();
+    }
+    this.isPaused = false;
+    console.log("Upload cancelled");
+  }
+
+  // 等待恢复
+  private waitForResume(): Promise<void> {
+    return new Promise((resolve) => {
+      this.pauseResolve = resolve;
+    });
+  }
+}
+
+// 使用示例
+const uploader = new ResumableUploader();
+
+// 开始上传
+async function startUpload(file: File) {
+  const result = await uploader.uploadFile(file, (progress) => {
+    console.log(`Progress: ${progress.toFixed(1)}%`);
+  });
+
+  if (result.finish) {
+    console.log("Upload completed!");
+  } else {
+    console.log("Upload incomplete. Failed chunks:", result.failedSlices);
+  }
+}
+
+// 控制按钮事件
+document.getElementById("pause-btn")?.addEventListener("click", () => uploader.pause());
+document.getElementById("resume-btn")?.addEventListener("click", () => uploader.resume());
+document.getElementById("cancel-btn")?.addEventListener("click", () => uploader.cancel());
+```
+
+#### 配置选项
+
+```typescript
+interface UploadConfig {
+  headers?: Record<string, string>;    // 自定义请求头（如 Token）
+  onSliceProgress?: (progress: number) => void;  // 单个切片进度回调
+}
+
+interface UploadResult {
+  finish: boolean;           // 是否全部上传成功
+  uploadedSlices: number[];  // 已上传的切片索引
+  failedSlices: number[];    // 上传失败的切片索引
+}
+```
+
+#### 使用场景
+
+- **大文件上传**：视频、图片、文档等大文件分片上传
+- **断点续传**：网络中断后自动恢复上传，避免重复上传
+- **Token 认证**：需要身份验证的上传场景
+- **进度监控**：实时显示上传进度，提升用户体验
+- **失败重试**：自动重试失败的切片，提高上传成功率
+- **暂停/恢复**：用户可以控制上传过程
 
 ### 🆔 UUID 生成 (UUID Utilities)
 

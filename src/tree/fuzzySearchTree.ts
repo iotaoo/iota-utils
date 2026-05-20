@@ -1,37 +1,46 @@
 /**
- * @description: 过滤筛选树 -- search tree
+ * @description: 过滤筛选树 -- filter tree structure
  * @param treeData 数据源
  * @param findStr 关键字
- * @param label 关键字段
- * @return new tree data
+ * @param options 配置项（支持 childrenKey / labelKey）
+ * @return 过滤后的树结构
  */
-export const fuzzySearchTree = <T extends TreeData>(treeData: T[], findStr: string, label: keyof T = "title"): T[] => {
-  if (!treeData) return [];
-  let list: T[] = [];
 
-  treeData.forEach((item) => {
-    // 确保label属性是字符串并且包含findStr
-    if (typeof item[label] === "string" && (item[label] as string).includes(findStr)) {
-      // 递归处理子节点
-      let children = item.children ? fuzzySearchTree(item.children as T[], findStr, label) : [];
+import { FuzzySearchTreeOptions, TreeNode } from "./models";
 
-      // 如果子节点中没有匹配的项，则保留原子节点
-      children = children.length > 0 ? children : (item.children as T[]);
+export const fuzzySearchTree = <T extends TreeNode>(
+  treeData: T[],
+  findStr: string,
+  options: FuzzySearchTreeOptions = {},
+): T[] => {
+  if (!treeData || treeData.length === 0) return [];
 
-      // 构造新的节点，保留匹配的子节点
-      const obj = { ...item, children };
-      list.push(obj);
-    } else if (item.children && item.children.length > 0) {
-      // 如果当前节点不匹配，但有子节点，则递归处理子节点
-      const children = fuzzySearchTree(item.children as T[], findStr, label);
+  const labelKey = options.labelKey || "title";
+  const childrenKey = options.childrenKey || "children";
 
-      // 如果子节点中有匹配的项，则保留当前节点，并更新其子节点
-      if (children.length > 0) {
-        const obj = { ...item, children };
-        list.push(obj);
+  const dfs = (data: T[]): T[] =>
+    data.reduce((list, item) => {
+      const labelValue = (item as any)?.[labelKey];
+      const isMatch = typeof labelValue === "string" && labelValue.includes(findStr);
+
+      if (isMatch) {
+        list.push(item);
+        return list;
       }
-    }
-  });
 
-  return list;
+      const children = (item as any)?.[childrenKey];
+      if (children && Array.isArray(children) && children.length > 0) {
+        const filteredChildren = dfs(children as T[]);
+        if (filteredChildren.length > 0) {
+          list.push({
+            ...(item as any),
+            [childrenKey]: filteredChildren,
+          } as T);
+        }
+      }
+
+      return list;
+    }, [] as T[]);
+
+  return dfs(treeData);
 };

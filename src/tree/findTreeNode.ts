@@ -5,7 +5,13 @@
  * @param key 默认id
  * @return T
  */
-export function findTreeNode<T extends TreeData>(origin: T[], findValue: any, key: keyof T = "id"): T | null {
+import { TreeData } from "./models";
+
+export function findTreeNode<T extends TreeData>(
+  origin: T[],
+  findValue: any,
+  key: keyof T = "id",
+): T | null {
   let result: T | null = null;
 
   const fun = (data: T[]) => {

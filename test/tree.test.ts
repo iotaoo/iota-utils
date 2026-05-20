@@ -107,7 +107,7 @@ describe("tree utilities", () => {
 
   describe("fuzzySearchTree", () => {
     test("should search nodes by title", () => {
-      const result = fuzzySearchTree(nodeList, "3-2", "title");
+      const result = fuzzySearchTree(nodeList, "3-2");
       expect(result).toHaveLength(1);
       expect(result[0].id).toBe("3-1");
       expect(result[0].children).toHaveLength(1);
@@ -115,13 +115,32 @@ describe("tree utilities", () => {
     });
 
     test("should return empty array if no match", () => {
-      const result = fuzzySearchTree(nodeList, "non-existent", "title");
+      const result = fuzzySearchTree(nodeList, "non-existent");
       expect(result).toEqual([]);
     });
 
     test("should handle empty tree", () => {
-      const result = fuzzySearchTree([], "test", "title");
+      const result = fuzzySearchTree([], "test");
       expect(result).toEqual([]);
+    });
+
+    test("should support custom childrenKey and labelKey", () => {
+      const tree = [
+        {
+          id: "a",
+          name: "Root",
+          nodes: [
+            { id: "b", name: "Child Node" },
+            { id: "c", name: "Other" },
+          ],
+        },
+      ];
+
+      const result = fuzzySearchTree(tree, "Child", { childrenKey: "nodes", labelKey: "name" });
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe("a");
+      expect(result[0].nodes).toHaveLength(1);
+      expect(result[0].nodes?.[0]?.id).toBe("b");
     });
   });
 

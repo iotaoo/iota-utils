@@ -6,12 +6,12 @@ let unobj = { name: "zs", age: 12, "like.fruit": "apply", "like.test.blob": true
 
 describe("utools", () => {
   test("value is unobj", () => {
-    expect(flattenObject(obj)).toBe(unobj);
+    expect(flattenObject(obj)).toStrictEqual(unobj);
   });
 });
 
 describe("utools", () => {
   test("value is unobj", () => {
-    expect(unflattenObject(unobj)).toBe(obj);
+    expect(unflattenObject(unobj)).toStrictEqual(obj);
   });
 });

@@ -1,3 +1,5 @@
+import { TreeData } from "./models";
+
 /**
  * @description: 扁平树 -> tree data
  * @param origins 数据源
