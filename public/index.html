@@ -1,66 +1,345 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Document</title>
-  <style>
-    body {
-      height: 100vh;
-      width: 100vw;
-    }
-  </style>
+  <title>iota-utils 测试页面</title>
+  <link rel="stylesheet" href="./static/index.css" />
 </head>
 
 <body>
-  <h1>Test Fun In Page</h1>
-  <hr />
-  <h2>window utools object function!!</h2>
-  <hr />
+  <div class="container">
+    <div class="header">
+      <h1>⚡ iota-utils 函数测试</h1>
+      <p>iota-utils 工具库功能演示与测试页面</p>
+    </div>
+
+    <div class="test-grid">
+      <div class="test-card">
+        <h3>类型判断工具</h3>
+        <button class="test-btn" onclick="testTypeUtils()">测试类型判断</button>
+        <div id="type-result" class="result-box">点击按钮测试类型判断功能...</div>
+      </div>
+
+      <div class="test-card">
+        <h3>存储工具</h3>
+        <button class="test-btn" onclick="testStorageUtils()">测试存储功能</button>
+        <div id="storage-result" class="result-box">点击按钮测试存储功能...</div>
+      </div>
+
+      <div class="test-card">
+        <h3>错误捕获</h3>
+        <button class="test-btn" onclick="testErrorCatch()">测试错误捕获</button>
+        <div id="error-result" class="result-box">点击按钮测试错误捕获...</div>
+      </div>
+
+      <div class="test-card">
+        <h3>树形结构工具</h3>
+        <button class="test-btn" onclick="testTreeUtils()">测试树形工具</button>
+        <div id="tree-result" class="result-box">点击按钮测试树形结构工具...</div>
+      </div>
+
+      <div class="test-card">
+        <h3>UUID 生成</h3>
+        <button class="test-btn" onclick="testUUIDUtils()">测试 UUID 生成</button>
+        <div id="uuid-result" class="result-box">点击按钮测试 UUID 生成...</div>
+      </div>
+
+      <div class="test-card">
+        <h3>日期工具</h3>
+        <button class="test-btn" onclick="testDateUtils()">测试日期工具</button>
+        <div id="date-result" class="result-box">点击按钮测试日期工具...</div>
+      </div>
+    </div>
+
+    <div class="watermark-demo">
+      <h3>水印功能演示</h3>
+      <div class="watermark-controls">
+        <label>
+          水印文本
+          <input type="text" id="watermark-text" value="iota-utils 测试水印" placeholder="输入水印文本" />
+        </label>
+        <label>
+          字体大小
+          <input type="number" id="watermark-fontsize" value="18" min="10" max="50" />
+        </label>
+        <label>
+          旋转角度
+          <input type="number" id="watermark-rotate" value="-30" min="-180" max="180" />
+        </label>
+        <label>
+          颜色
+          <input type="color" id="watermark-color" value="#000000" />
+        </label>
+      </div>
+      <button class="test-btn" onclick="applyWatermark()">应用水印</button>
+      <button class="test-btn" onclick="clearWatermark()"
+        style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%); margin-top: 8px;">清除水印</button>
+      <div id="watermark-area" class="watermark-area">
+        水印将应用在此区域
+      </div>
+    </div>
+
+    <div class="console-output">
+      <h3>控制台输出</h3>
+      <div id="console-log"></div>
+    </div>
+
+    <div class="footer">
+      <p>
+        📦 <a href="https://github.com/iotaoo/iota-utils" target="_blank">iota-utils</a> |
+        🚀 <a href="https://github.com/iotaoo/iota-react-admin" target="_blank">iota-react-admin</a>
+      </p>
+      <p style="margin-top: 8px; font-size: 0.9rem;">
+        使用 Rollup 构建 | TypeScript 开发
+      </p>
+    </div>
+  </div>
+
   <script type="module">
-    import * as utools from "../lib/es/index.js"
-    Object.assign(window, utools)
-    console.log(utools)
+    import * as utools from "../lib/es/index.js";
+    import mockData from "./static/mock.js";
 
-    // 设置一个监听器
-    const cleanup = monitorStorage({
-      type: 'both',
-      onError: (error) => {
-        // 自定义错误处理
-        console.error('Storage error:', error);
+    window.utools = utools;
+    window.mockData = mockData;
+    Object.assign(window, utools);
+
+    window.logToConsole = function (message, type = 'info') {
+      const consoleLog = document.getElementById('console-log');
+      const entry = document.createElement('div');
+      entry.className = `log-entry ${type}`;
+
+      const timestamp = new Date().toLocaleTimeString();
+      entry.innerHTML = `<span class="timestamp">[${timestamp}]</span> ${message}`;
+
+      consoleLog.appendChild(entry);
+      consoleLog.scrollTop = consoleLog.scrollHeight;
+
+      console.log(`[${type.toUpperCase()}]`, message);
+    };
+
+    window.showResult = function (elementId, message, isError = false) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.className = `result-box ${isError ? 'error' : 'success'}`;
+    };
+
+    window.testTypeUtils = function () {
+      try {
+        logToConsole('开始测试类型判断工具...');
+
+        const tests = [
+          { input: [], expected: 'array', fn: () => getTypeof([]) },
+          { input: {}, expected: 'object', fn: () => getTypeof({}) },
+          { input: 'hello', expected: 'string', fn: () => getTypeof('hello') },
+          { input: 42, expected: 'number', fn: () => getTypeof(42) },
+          { input: true, expected: 'boolean', fn: () => getTypeof(true) },
+          { input: null, expected: 'null', fn: () => getTypeof(null) },
+          { input: undefined, expected: 'undefined', fn: () => getTypeof(undefined) },
+          { input: () => { }, expected: 'function', fn: () => getTypeof(() => { }) },
+        ];
+
+        let results = [];
+        let allPassed = true;
+
+        tests.forEach(test => {
+          const result = test.fn();
+          const passed = result === test.expected;
+          if (!passed) allPassed = false;
+          results.push(`${passed ? '✅' : '❌'} getTypeof(${JSON.stringify(test.input)}) = "${result}" (期望: "${test.expected}")`);
+        });
+
+        logToConsole(`类型判断测试完成: ${allPassed ? '全部通过' : '部分失败'}`, allPassed ? 'success' : 'error');
+        showResult('type-result', results.join('\n'), !allPassed);
+      } catch (error) {
+        logToConsole(`类型判断测试错误: ${error.message}`, 'error');
+        showResult('type-result', `错误: ${error.message}`, true);
       }
-    });
+    };
 
-    // 监听事件
-    window.addEventListener('local', (e) => {
-      const event = e;
-      console.log('Storage changed:', {
-        key: event.key,
-        newValue: event.newValue,
-        oldValue: event.oldValue,
-        storageArea: event.storageArea
-      });
-    });
+    window.testStorageUtils = function () {
+      try {
+        logToConsole('开始测试存储工具...');
+        logToConsole(`使用 mock 用户数据，共 ${mockData.users.length} 个用户`);
 
-    // 页面关闭时清理监听器
-    window.addEventListener('unload', cleanup);
+        const testData = {
+          users: mockData.users,
+          organization: mockData.organizationTree[0],
+          timestamp: Date.now()
+        };
 
-    // 水印
-    let body = document.body;
+        setLocalStorage('test-data', testData);
+        logToConsole('已保存用户数据到 localStorage');
 
-    watermark.setOptions({
-      fontSize: 18,
-      color: 'rgba(0,0,0,0.15)',
-      width: 200,
-      height: 210,
-      rotate: -20,
-    });
+        const retrieved = getLocalStorage('test-data');
+        logToConsole(`从 localStorage 读取: ${retrieved.users?.length} 个用户`);
 
-    watermark.set('张三-18900412876', body);
+        const isEqual = testData.users.length === retrieved.users?.length;
+        logToConsole(`数据验证: ${isEqual ? '通过 ✅' : '失败 ❌'}`, isEqual ? 'success' : 'error');
+
+        removeLocalStorage('test-data');
+        logToConsole('已清除测试数据');
+
+        showResult('storage-result', `✅ 数据存储测试${isEqual ? '通过' : '失败'}\n用户数: ${mockData.users.length}\n组织: ${mockData.organizationTree[0].name}\n商品数: ${mockData.products.length}`, !isEqual);
+      } catch (error) {
+        logToConsole(`存储测试错误: ${error.message}`, 'error');
+        showResult('storage-result', `错误: ${error.message}`, true);
+      }
+    };
+
+    window.testErrorCatch = function () {
+      try {
+        logToConsole('开始测试错误捕获...');
+
+        async function testAsync() {
+          const [err1, data1] = await catchError(async () => {
+            return { success: true, data: '正常返回' };
+          });
+
+          logToConsole(`同步操作: err=${err1}, data=${JSON.stringify(data1)}`, err1 ? 'error' : 'success');
+
+          const [err2, data2] = await catchError(async () => {
+            throw new Error('模拟错误');
+          });
+
+          logToConsole(`错误操作: err=${err2?.message || 'none'}, data=${data2}`, err2 ? 'warn' : 'success');
+
+          const allPassed = !err1 && err2 && data1?.success === true;
+          showResult('error-result', `✅ 错误捕获测试${allPassed ? '通过' : '失败'}\n正常: ${JSON.stringify(data1)}\n错误: ${err2?.message}`, !allPassed);
+          logToConsole(`错误捕获测试${allPassed ? '通过 ✅' : '失败 ❌'}`, allPassed ? 'success' : 'error');
+        }
+
+        testAsync();
+      } catch (error) {
+        logToConsole(`错误捕获测试错误: ${error.message}`, 'error');
+        showResult('error-result', `错误: ${error.message}`, true);
+      }
+    };
+
+    window.testTreeUtils = function () {
+      try {
+        logToConsole('开始测试树形结构工具...');
+        logToConsole(`使用组织机构树数据，共 ${mockData.organizationTree.length} 个节点`);
+
+        const treeData = mockData.organizationTree;
+
+        const tree = toTreeFlat(treeData);
+        logToConsole(`扁平转树形成功，根节点: ${tree[0]?.name}`);
+
+        const flat = toFlatTree(tree);
+        logToConsole(`树形转扁平: ${flat.length} 个节点`);
+
+        const found = findTreeNode(tree, (node) => node.id === 7);
+        logToConsole(`查找节点(id=7): ${found?.name}`);
+
+        const search = fuzzySearchTree(tree, '开发');
+        logToConsole(`模糊搜索"开发": 找到 ${search.length} 个节点`);
+
+        const deleted = deleteTreeNode(tree, 2);
+        const deletedNode = findTreeNode(deleted, (n) => n.id === 2);
+        logToConsole(`删除节点(id=2): ${deletedNode === undefined ? '成功' : '失败'}`);
+
+        const hasTree = tree && tree.length > 0;
+        const resultMsg = `✅ 树形工具测试${hasTree ? '通过' : '失败'}
+组织机构: ${tree[0]?.name}
+总节点数: ${treeData.length}
+查找结果: ${found?.name} (${found?.code})
+搜索结果: ${search.map(n => n.name).join(', ')}
+删除测试: ${deletedNode === undefined ? '成功' : '失败'}`;
+        showResult('tree-result', resultMsg, !hasTree);
+        logToConsole(`树形结构工具测试${hasTree ? '通过 ✅' : '失败 ❌'}`, hasTree ? 'success' : 'error');
+      } catch (error) {
+        logToConsole(`树形工具测试错误: ${error.message}`, 'error');
+        showResult('tree-result', `错误: ${error.message}`, true);
+      }
+    };
+
+    window.testUUIDUtils = function () {
+      try {
+        logToConsole('开始测试 UUID 生成...');
+
+        const uuid1 = generateUUID();
+        const uuid2 = generateUUID();
+        const custom = generateUUID('xxxx-xxxx');
+        const str8 = generateString();
+        const str16 = generateString(16);
+
+        logToConsole(`UUID v4: ${uuid1}`);
+        logToConsole(`UUID v4 (第二个): ${uuid2}`);
+        logToConsole(`自定义格式: ${custom}`);
+        logToConsole(`随机字符串 (8位): ${str8}`);
+        logToConsole(`随机字符串 (16位): ${str16}`);
+
+        const isUnique = uuid1 !== uuid2;
+        const isValidUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid1);
+
+        showResult('uuid-result', `✅ UUID 测试${isUnique && isValidUUID ? '通过' : '失败'}\n唯一性: ${isUnique ? '✅' : '❌'}\n格式验证: ${isValidUUID ? '✅' : '❌'}\nUUID: ${uuid1}\n随机串: ${str8}`, !(isUnique && isValidUUID));
+        logToConsole(`UUID 生成测试${isUnique && isValidUUID ? '通过 ✅' : '失败 ❌'}`, isUnique && isValidUUID ? 'success' : 'error');
+      } catch (error) {
+        logToConsole(`UUID 测试错误: ${error.message}`, 'error');
+        showResult('uuid-result', `错误: ${error.message}`, true);
+      }
+    };
+
+    window.testDateUtils = function () {
+      try {
+        logToConsole('开始测试日期工具...');
+
+        const calendar = generateCalendar(2024, 6);
+
+        logToConsole(`生成 2024年6月 日历，共 ${calendar.length} 天`);
+
+        const currentDays = calendar.filter(d => d.meta.type === 'current');
+        logToConsole(`当月天数: ${currentDays.length}`);
+
+        const hasCalendar = calendar && calendar.length > 0;
+        showResult('date-result', `✅ 日期工具测试${hasCalendar ? '通过' : '失败'}\n日历天数: ${calendar.length}\n当月天数: ${currentDays.length}`, !hasCalendar);
+        logToConsole(`日期工具测试${hasCalendar ? '通过 ✅' : '失败 ❌'}`, hasCalendar ? 'success' : 'error');
+      } catch (error) {
+        logToConsole(`日期工具测试错误: ${error.message}`, 'error');
+        showResult('date-result', `错误: ${error.message}`, true);
+      }
+    };
+
+    window.applyWatermark = function () {
+      try {
+        const text = document.getElementById('watermark-text').value;
+        const fontSize = parseInt(document.getElementById('watermark-fontsize').value);
+        const rotate = parseInt(document.getElementById('watermark-rotate').value);
+        const color = document.getElementById('watermark-color').value;
+
+        logToConsole(`应用水印: "${text}" 大小: ${fontSize} 角度: ${rotate} 颜色: ${color}`);
+
+        watermark.setOptions({
+          fontSize: fontSize,
+          rotate: rotate,
+          color: color,
+        });
+
+        const area = document.getElementById('watermark-area');
+        watermark.set(text, area);
+
+        logToConsole('水印应用成功 ✅', 'success');
+      } catch (error) {
+        logToConsole(`水印应用错误: ${error.message}`, 'error');
+      }
+    };
+
+    window.clearWatermark = function () {
+      try {
+        watermark.clear();
+        logToConsole('水印已清除 ✅', 'success');
+      } catch (error) {
+        logToConsole(`清除水印错误: ${error.message}`, 'error');
+      }
+    };
+
+    logToConsole('iota-utils 测试页面已加载', 'success');
+    logToConsole(`已导入 ${Object.keys(utools).length} 个工具函数`, 'info');
+    logToConsole(`已加载 mock 数据: 组织机构(${mockData.organizationTree.length})、用户(${mockData.users.length})、商品(${mockData.products.length})、订单(${mockData.orders.length})`, 'info');
   </script>
-  <button onclick="uapdatevalue()">clike</button>
 </body>
 
 </html>
