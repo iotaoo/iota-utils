@@ -32,7 +32,7 @@ console.log("=== 对比两个树搜索方法 ===\n");
 console.log("测试1: 搜索包含 '3-2' 的节点\n");
 
 console.log("1. fuzzySearchTree 结果 (树结构):");
-const fuzzyResult = fuzzySearchTree(testData, "3-2", "title");
+const fuzzyResult = fuzzySearchTree(testData, "3-2", {});
 console.log(JSON.stringify(fuzzyResult, null, 2));
 
 console.log("\n2. searchTree 结果 (扁平数组):");
