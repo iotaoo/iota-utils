@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@jest/globals";
+import { describe, expect, test, jest, beforeEach, afterEach } from "@jest/globals";
 import {
   getTypeof,
   isArray,
@@ -9,6 +9,10 @@ import {
   isFunction,
   catchError,
   wrapCatch,
+  debounce,
+  throttle,
+  sleep,
+  copyText,
 } from "../src/index";
 
 describe("utools", () => {
@@ -192,5 +196,192 @@ describe("errorCatch utilities", () => {
     const [err, data] = await result;
     expect(err).toBeNull();
     expect(data).toBe(10);
+  });
+});
+
+// ------------------------
+// debounce tests
+// ------------------------
+
+describe("debounce utilities", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  test("should delay function execution", () => {
+    const func = jest.fn();
+    const debouncedFunc = debounce(func, 100);
+
+    debouncedFunc();
+    expect(func).not.toHaveBeenCalled();
+
+    jest.advanceTimersByTime(100);
+    expect(func).toHaveBeenCalledTimes(1);
+  });
+
+  test("should only execute once for multiple rapid calls", () => {
+    const func = jest.fn();
+    const debouncedFunc = debounce(func, 100);
+
+    debouncedFunc();
+    debouncedFunc();
+    debouncedFunc();
+
+    jest.advanceTimersByTime(100);
+    expect(func).toHaveBeenCalledTimes(1);
+  });
+
+  test("should pass arguments to the debounced function", () => {
+    const func = jest.fn();
+    const debouncedFunc = debounce(func, 100);
+
+    debouncedFunc("arg1", "arg2");
+    jest.advanceTimersByTime(100);
+
+    expect(func).toHaveBeenCalledWith("arg1", "arg2");
+  });
+
+  test("should reset timer on each call", () => {
+    const func = jest.fn();
+    const debouncedFunc = debounce(func, 100);
+
+    debouncedFunc();
+    jest.advanceTimersByTime(50);
+    debouncedFunc();
+    jest.advanceTimersByTime(50);
+
+    expect(func).not.toHaveBeenCalled();
+
+    jest.advanceTimersByTime(100);
+    expect(func).toHaveBeenCalledTimes(1);
+  });
+});
+
+// ------------------------
+// throttle tests
+// ------------------------
+
+describe("throttle utilities", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  test("should execute function immediately on first call", () => {
+    const func = jest.fn();
+    const throttledFunc = throttle(func, 100);
+
+    throttledFunc();
+    expect(func).toHaveBeenCalledTimes(1);
+  });
+
+  test("should not execute again within limit period", () => {
+    const func = jest.fn();
+    const throttledFunc = throttle(func, 100);
+
+    throttledFunc();
+    throttledFunc();
+
+    jest.advanceTimersByTime(50);
+    expect(func).toHaveBeenCalledTimes(1);
+  });
+
+  test("should execute again after limit period", () => {
+    const func = jest.fn();
+    const throttledFunc = throttle(func, 100);
+
+    throttledFunc();
+    jest.advanceTimersByTime(100);
+    throttledFunc();
+
+    expect(func).toHaveBeenCalledTimes(2);
+  });
+});
+
+// ------------------------
+// sleep tests
+// ------------------------
+
+describe("sleep utilities", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  test("should return a promise", () => {
+    const result = sleep(1000);
+    expect(result).toBeInstanceOf(Promise);
+  });
+
+  test("should resolve after specified time", async () => {
+    const promise = sleep(100);
+    jest.advanceTimersByTime(100);
+    await expect(promise).resolves.toBeUndefined();
+  });
+
+  test("should work with async/await", async () => {
+    const start = Date.now();
+    jest.useRealTimers();
+
+    const waitTime = 50;
+    const start2 = Date.now();
+    await sleep(waitTime);
+    const elapsed = Date.now() - start2;
+
+    expect(elapsed).toBeGreaterThanOrEqual(waitTime - 10);
+    expect(elapsed).toBeLessThan(waitTime + 50);
+  });
+});
+
+// ------------------------
+// copyText tests
+// ------------------------
+
+describe("copyText utilities", () => {
+  const originalClipboard = { ...navigator.clipboard };
+
+  beforeEach(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
+      },
+      configurable: true,
+    });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: originalClipboard,
+      configurable: true,
+    });
+  });
+
+  test("should copy text to clipboard", async () => {
+    const text = "Hello World";
+    const result = await copyText(text);
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(text);
+    expect(result).toBe(text);
+  });
+
+  test("should handle clipboard API errors", async () => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: jest.fn<() => Promise<void>>().mockRejectedValue(new Error("Clipboard API not available")),
+      },
+      configurable: true,
+    });
+
+    const text = "Test text";
+    await expect(copyText(text)).rejects.toThrow();
   });
 });

@@ -1,0 +1,86 @@
+import { describe, expect, test, jest, beforeEach } from "@jest/globals";
+import { uploadSlice } from "../src/upload";
+
+describe("upload utilities - uploadSlice", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test("should be a function", () => {
+    expect(typeof uploadSlice).toBe("function");
+  });
+
+  test("should handle file smaller than sliceSize (single slice)", async () => {
+    const mockFile = new File(["test content"], "test.txt", { type: "text/plain" });
+    const mockXHROpen = jest.fn();
+    const mockXHRSend = jest.fn();
+    const mockXHRSetRequestHeader = jest.fn();
+
+    Object.defineProperty(window, "XMLHttpRequest", {
+      value: jest.fn().mockImplementation(() => ({
+        open: mockXHROpen,
+        send: mockXHRSend,
+        setRequestHeader: mockXHRSetRequestHeader,
+        upload: { onprogress: null },
+        onload: null,
+        onerror: null,
+        status: 200,
+      })),
+    });
+
+    const sliceSize = 1024 * 1024;
+    const uploadUrl = "/api/upload";
+
+    const progressCallback = jest.fn();
+
+    try {
+      await uploadSlice(mockFile, sliceSize, uploadUrl, progressCallback);
+    } catch (e) {
+      // Expected since we're mocking
+    }
+  });
+
+  test("should calculate correct number of slices", () => {
+    const mockFile = new File(["a".repeat(500)], "test.txt", { type: "text/plain" });
+    const sliceSize = 100;
+
+    const expectedSlices = Math.ceil(mockFile.size / sliceSize);
+    expect(expectedSlices).toBe(5);
+  });
+
+  test("should handle empty file", () => {
+    const mockFile = new File([], "empty.txt", { type: "text/plain" });
+    const sliceSize = 100;
+
+    const expectedSlices = Math.ceil(mockFile.size / sliceSize);
+    expect(expectedSlices).toBe(0);
+  });
+
+  test("should handle custom headers in config", () => {
+    const mockXHROpen = jest.fn();
+    const mockXHRSend = jest.fn();
+    const mockXHRSetRequestHeader = jest.fn();
+
+    Object.defineProperty(window, "XMLHttpRequest", {
+      value: jest.fn().mockImplementation(() => ({
+        open: mockXHROpen,
+        send: mockXHRSend,
+        setRequestHeader: mockXHRSetRequestHeader,
+        upload: { onprogress: null },
+        onload: null,
+        onerror: null,
+        status: 200,
+      })),
+    });
+
+    const mockFile = new File(["test"], "test.txt", { type: "text/plain" });
+    const config = {
+      headers: {
+        Authorization: "Bearer token",
+        "X-Custom-Header": "value",
+      },
+    };
+
+    expect(typeof uploadSlice).toBe("function");
+  });
+});

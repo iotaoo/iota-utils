@@ -1,5 +1,5 @@
 import { describe, expect, test } from "@jest/globals";
-import { toFlatTree, toTreeFlat, findTreeNode, fuzzySearchTree, deleteTreeNode, deepClone } from "../src/tree";
+import { toFlatTree, toTreeFlat, findTreeNode, fuzzySearchTree, deleteTreeNode, deepClone, searchTree } from "../src/tree";
 
 const nodeList = [
   {
@@ -199,6 +199,49 @@ describe("tree utilities", () => {
       const clonedRegex = deepClone(regex);
       expect(clonedRegex).toEqual(regex);
       expect(clonedRegex).not.toBe(regex);
+    });
+  });
+
+  describe("searchTree", () => {
+    test("should search nodes by keyword in name", () => {
+      const result = searchTree(nodeList, "1-2-1");
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe("1-2-1");
+    });
+
+    test("should return empty array for empty keyword", () => {
+      const result = searchTree(nodeList, "");
+      expect(result).toEqual([]);
+    });
+
+    test("should search by custom nameKey", () => {
+      const result = searchTree(nodeList, "Node 2-1", { nameKey: "title" });
+      expect(result).toHaveLength(1);
+      expect(result[0].title).toBe("Node 2-1");
+    });
+
+    test("should build fullPath when enabled", () => {
+      const result = searchTree(nodeList, "3-3-1", { buildFullPath: true });
+      expect(result).toHaveLength(1);
+      expect(result[0].fullPath).toBeDefined();
+    });
+
+    test("should search in custom searchKeys", () => {
+      const treeWithPinyin = [
+        {
+          id: "1",
+          name: "北京",
+          pinyin: "beijing",
+          children: [],
+        },
+      ];
+      const result = searchTree(treeWithPinyin, "bei", { searchKeys: ["name", "pinyin"] });
+      expect(result).toHaveLength(1);
+    });
+
+    test("should search in nested children", () => {
+      const result = searchTree(nodeList, "Node 3-3-1");
+      expect(result).toHaveLength(1);
     });
   });
 });

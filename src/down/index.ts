@@ -1,2 +1,2 @@
-export * from "./downFile";
-export * from "./downStream";
+export * from "./func/downFile";
+export * from "./func/downStream";

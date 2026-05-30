@@ -1,2 +1,2 @@
-export * from "./format";
-export * from "./parmas";
+export * from "./func/format";
+export * from "./func/parmas";

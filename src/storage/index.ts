@@ -1,7 +1,7 @@
-export * from "./local";
-export * from "./session";
+export * from "./func/local";
+export * from "./func/session";
 export { 
   monitorStorage,
   type StorageChangeEvent,
   type StorageMonitorOptions 
-} from "./monitorStorage";
+} from "./func/monitorStorage";

@@ -120,6 +120,11 @@ class Watermark {
   public clear(): void {
     this.clearAll();
   }
+
+  // 销毁水印（同 clear）
+  public destroy(): void {
+    this.clearAll();
+  }
 }
 
 // 导出单例

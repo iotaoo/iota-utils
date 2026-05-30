@@ -4,15 +4,14 @@
  *  @param key 根据类型
  * @return T[]
  */
-export function uniqueArrayByProperty<T>(array: T[], key: keyof T): T[] {
+export function uniqBy<T>(array: T[], key: keyof T): T[] {
   return array.reduce((acc, item) => {
-    if (!acc.some((existingItem) => existingItem[key] === item[key])) {
+    if (!acc.some((el) => el[key] === item[key])) {
       acc.push(item);
     }
     return acc;
   }, [] as T[]);
 }
-
 // const obj = [
 //   { id: 0, name: "张三", age: 12, sex: 1 },
 //   { id: 1, name: "李四", age: 10, sex: 1 },
@@ -26,3 +25,10 @@ export function uniqueArrayByProperty<T>(array: T[], key: keyof T): T[] {
 //   { id: 4, name: "七七", age: 11, sex: 0 },
 // ];
 // uniqueArrayByProperty(obj, "name");
+
+/**
+ * @deprecated 已弃用，请使用新方法 uniqBy 替代
+ */
+export function uniqueArrayByProperty<T>(array: T[], key: keyof T): T[] {
+  return uniqBy(array, key);
+}

@@ -1,6 +1,6 @@
 # IOTA Utils
 
-该项目是个人项目中常用的工具函数库，使用需谨慎， 函数不定期进行修改、类型安全的 JavaScript/TypeScript 工具库，使用请谨慎或注意更新日志。
+⚠️该项目为个人日常中使用的工具函数库，使用需谨慎，函数不定期进行修改、该工具库使用 JavaScript/TypeScript构建，使用请谨慎或注意更新日志。
 
 ## 核心特性
 
@@ -37,38 +37,27 @@ const [err, data] = await catchError(async () => {
 });
 ```
 
-## 相关项目
+## 功能模块
 
-### 🚀 iota-react-admin - React 后台管理系统模版
+| 模块 | 说明 | 函数数量 |
+|------|------|----------|
+| [array](#-数组处理-array-utilities) | 数组操作工具 | 9 |
+| [date](#-日期处理-date-utilities) | 日期日历生成 | 1 |
+| [down](#-文件下载-down-utilities) | 文件下载 | 2 |
+| [object](#-对象处理-object-utilities) | 对象操作 | 7 |
+| [storage](#-存储操作-storage-utilities) | 本地存储 | 7 |
+| [string](#-字符串处理-string-utilities) | 字符串格式化 | 4 |
+| [tree](#-树形结构-tree-utilities) | 树结构操作 | 8 |
+| [upload](#-文件上传-upload-utilities) | 大文件上传 | 1 |
+| [utools](#-通用工具-utools) | 防抖节流等 | 7 |
+| [uuid](#-uuid生成-uuid-utilities) | ID生成 | 2 |
+| [watermark](#-水印工具-watermark) | 页面水印 | 1 |
 
-一个功能完善的 React 后台管理系统模版，展示了如何在实际项目中使用 `iota-utils` 工具库。
+---
 
-**项目地址**: [https://github.com/iotaoo/iota-react-admin](https://github.com/iotaoo/iota-react-admin)
+## 🔍 类型判断 (Type Utilities)
 
-**主要特性**：
-
-- 基于 React 18 + TypeScript 构建
-- 完整的权限管理系统
-- 响应式布局设计
-- 丰富的组件库
-- 集成 `iota-utils` 的实际应用示例
-
-### 🚀 iota-fetch - Axios二次封装
-
-一个功能完善的 Axios二次封装 工具库。
-
-**项目地址**: [https://github.com/iotaoo/iota-fetch](https://github.com/iotaoo/iota-fetch)
-
-**主要特性**：
-
-- 传统的快捷使用方式
-- 保留 Axios 的所有功能
-
-## 功能模块详解
-
-### 🔍 类型判断 (Type Utilities)
-
-强大的类型检测和判断工具，支持所有 JavaScript 数据类型。
+强大的类型检测和判断工具。
 
 ```typescript
 import {
@@ -79,44 +68,28 @@ import {
   isNumber,
   isObject,
   isFunction,
-  isMap,
-  isSet,
-  isSymbol,
 } from "iota-utils";
 
 // 获取精确类型名称
-getTypeof([]); // 'array'
-getTypeof({}); // 'object'
-getTypeof(""); // 'string'
-getTypeof(42); // 'number'
-getTypeof(true); // 'boolean'
-getTypeof(() => {}); // 'function'
-getTypeof(null); // 'null'
-getTypeof(undefined); // 'undefined'
+getTypeof([]);        // 'array'
+getTypeof({});        // 'object'
+getTypeof("");         // 'string'
+getTypeof(42);        // 'number'
+getTypeof(true);      // 'boolean'
+getTypeof(() => {});  // 'function'
+getTypeof(null);      // 'null'
 
 // 类型守卫函数
 if (isArray(value)) {
   value.forEach((item) => console.log(item));
 }
-
-if (isObject(data)) {
-  Object.keys(data).forEach((key) => {
-    console.log(`${key}: ${data[key]}`);
-  });
-}
 ```
 
-**最佳实践**：
+---
 
-- 在运行时类型检查时使用 `is*` 函数
-- `getTypeof` 适合调试和日志记录
-- 结合 TypeScript 的类型守卫使用
+## 💾 存储操作 (Storage Utilities)
 
-### 💾 存储操作 (Storage)
-
-完整的浏览器存储解决方案，支持监听和批量操作。
-
-#### 基础存储操作
+完整的浏览器存储解决方案。
 
 ```typescript
 import {
@@ -126,188 +99,189 @@ import {
   setSessionStorage,
   getSessionStorage,
   removeSessionStorageKey,
+  monitorStorage,
 } from "iota-utils";
 
 // LocalStorage 操作
-setLocalStorage("user", { id: 1, name: "John", email: "john@example.com" });
-const user = getLocalStorage("user"); // 自动反序列化
+setLocalStorage("user", { id: 1, name: "John" });
+const user = getLocalStorage("user");
 removeLocalStorageKey("user");
 
 // SessionStorage 操作
-setSessionStorage("tempToken", "abc123");
-const token = getSessionStorage("tempToken");
-removeSessionStorageKey("tempToken");
+setSessionStorage("token", "abc123");
+const token = getSessionStorage("token");
 
 // 批量删除
 removeLocalStorageKey("key1", "key2", "key3");
-```
 
-#### 存储监听
-
-```typescript
-import { monitorStorage } from "iota-utils";
-
-interface StorageEvent {
-  key: string;
-  newValue: any;
-  oldValue: any;
-  storageArea: "localStorage" | "sessionStorage";
-}
-
-// 开始监听
-const cleanup = monitorStorage({
-  type: "both", // 'local' | 'session' | 'both'
-  emitUnchanged: false, // 值未变化时是否触发
-  onError: (error) => console.error("Storage monitoring error:", error),
+// 监听存储变化
+const cleanup = monitorStorage({ type: "local" });
+window.addEventListener("local", (e) => {
+  console.log("Storage changed:", e.detail);
 });
-
-// 监听事件
-window.addEventListener("local", (e: CustomEvent<StorageEvent>) => {
-  console.log("Local storage changed:", e.detail);
-});
-
-window.addEventListener("session", (e: CustomEvent<StorageEvent>) => {
-  console.log("Session storage changed:", e.detail);
-});
-
-// 停止监听
 cleanup();
 ```
 
-**注意事项**：
+---
 
-- 存储的数据会自动 JSON 序列化/反序列化
-- 监听器会自动处理跨标签页同步
-- 错误处理确保存储操作的稳定性
+## 📁 文件下载 (Down Utilities)
 
-### 📁 文件操作 (File Operations)
-
-文件下载和上传的便捷解决方案。
+文件下载的便捷解决方案。
 
 ```typescript
 import { downFile, downStream } from "iota-utils";
 
 // 下载文本文件
-downFile("Hello, World!", "greeting.txt", "text/plain;charset=utf-8");
+downFile("Hello, World!", "greeting.txt");
 
-// 下载二进制数据
-const blob = new Blob(["binary data"], { type: "application/octet-stream" });
-downFile(blob, "data.bin");
+// 下载 JSON 数据
+downFile(JSON.stringify({ name: "test" }), "data.json", "application/json");
 
-// 下载远程文件流
-await downStream(
-  "https://api.example.com/files/document.pdf",
-  "document.pdf",
-  "Bearer your-token-here",
-  { userId: 123, format: "pdf" },
-);
+// 远程文件流下载
+downStream("https://api.example.com/file.pdf", "document.pdf", token, { id: 123 });
 ```
 
-### 📊 数组处理 (Array Utilities)
+---
+
+## 📊 数组处理 (Array Utilities)
 
 高效的数组操作和转换工具。
 
 ```typescript
-import { uniqueArrayByProperty, arraySlice } from "iota-utils";
+import {
+  arraySlice,
+  uniqBy,
+  removeNullish,
+  findByKey,
+  filterByKeys,
+  groupBy,
+  sortBy,
+  arrToMap,
+  diffArray,
+} from "iota-utils";
 
-// 对象数组去重
 const users = [
   { id: 1, name: "John", department: "IT" },
   { id: 2, name: "Jane", department: "HR" },
-  { id: 1, name: "John", department: "IT" }, // 重复
-  { id: 3, name: "Bob", department: "Finance" },
+  { id: 1, name: "John", department: "IT" },
 ];
 
-const uniqueUsers = uniqueArrayByProperty(users, "id");
-// 结果: 移除了重复的 id: 1
+// 数组分块 - 将数组按指定大小分割
+arraySlice([1, 2, 3, 4, 5], 2);  // [[1, 2], [3, 4], [5]]
 
-// 数组分片
-const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const chunks = arraySlice(numbers, 3);
-// 结果: [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]]
+// 去重 - 根据指定键去重，返回新数组
+uniqBy(users, "id");
+// [{ id: 1, name: "John", department: "IT" }, { id: 2, name: "Jane", department: "HR" }]
+
+// 移除 null/undefined - 保留 0, "", false 等假值
+removeNullish([0, null, undefined, "", false]);  // [0, "", false]
+
+// 按键查找 - 在数组中查找指定键值的第一个元素
+findByKey(users, 2);              // { id: 2, name: "Jane", department: "HR" }
+findByKey(users, "John", "name"); // { id: 1, name: "John", department: "IT" }
+
+// 按键数组过滤 - 保留指定键值的元素
+filterByKeys(users, [1, 3]);
+// [{ id: 1, name: "John", department: "IT" }]
+
+// 分组 - 根据指定键分组，返回对象
+groupBy(users, "department");
+// { IT: [{ id: 1, name: "John" }], HR: [{ id: 2, name: "Jane" }] }
+
+// 排序 - 根据指定键排序
+sortBy(users, "asc", "id");
+// [{ id: 1, name: "John" }, { id: 2, name: "Jane" }]
+
+// 转 Map - 将数组转为以指定键为 key 的 Map
+arrToMap(users, "id");
+// Map { 1 => { id: 1, name: "John" }, 2 => { id: 2, name: "Jane" } }
+
+// 差集 - 返回在第一个数组中但不在第二个数组中的元素
+diffArray(users, [{ id: 1, name: "John" }]);
+// [{ id: 2, name: "Jane", department: "HR" }, { id: 1, name: "John", department: "IT" }]
 ```
 
-### 🏗️ 对象处理 (Object Utilities)
+---
 
-对象扁平化和还原的强大工具。
+## 🏗️ 对象处理 (Object Utilities)
+
+实用的对象操作工具，支持深度操作和安全访问。
 
 ```typescript
-import { flattenObject, restoreObject } from "iota-utils";
+import {
+  flattenObject,
+  restoreObject,
+  pick,
+  omit,
+  merge,
+  getNestedValue,
+  isEmpty,
+} from "iota-utils";
 
-// 深度扁平化
-const nested = {
-  user: {
-    profile: {
-      name: "John",
-      age: 30,
-      address: {
-        street: "123 Main St",
-        city: "Anytown",
-        coordinates: {
-          lat: 40.7128,
-          lng: -74.006,
-        },
-      },
-    },
-    preferences: {
-      theme: "dark",
-      notifications: true,
-    },
-  },
-  metadata: {
-    version: "1.0",
-    timestamp: Date.now(),
-  },
-};
+// 深度扁平化 - 将嵌套对象转为点分隔的单层对象
+flattenObject({ user: { name: "John", address: { city: "NYC" } } });
+// 返回: { 'user.name': 'John', 'user.address.city': 'NYC' }
 
-const flat = flattenObject(nested);
-// 结果:
-// {
-//   'user.profile.name': 'John',
-//   'user.profile.age': 30,
-//   'user.profile.address.street': '123 Main St',
-//   'user.profile.address.city': 'Anytown',
-//   'user.profile.address.coordinates.lat': 40.7128,
-//   'user.profile.address.coordinates.lng': -74.0060,
-//   'user.preferences.theme': 'dark',
-//   'user.preferences.notifications': true,
-//   'metadata.version': '1.0',
-//   'metadata.timestamp': 1640995200000
-// }
+// 还原扁平对象 - 将点分隔的对象还原为嵌套结构
+restoreObject({ 'user.name': 'John', 'user.age': 30 });
+// 返回: { user: { name: 'John', age: 30 } }
 
-// 还原对象结构
-const restored = restoreObject(flat);
-// 结果与原始 nested 对象完全相同
+// 选取属性 - 只保留指定的属性
+pick({ name: "John", age: 30, gender: "male" }, ["name", "age"]);
+// 返回: { name: "John", age: 30 }
+
+// 排除属性 - 删除指定的属性
+omit({ name: "John", age: 30, gender: "male" }, ["gender"]);
+// 返回: { name: "John", age: 30 }
+
+// 深度合并 - 递归合并多个对象，后面对象覆盖前面的
+merge({ a: { x: 1, y: 10 } }, { a: { y: 2 } }, { b: 3 });
+// 返回: { a: { x: 1, y: 2 }, b: 3 }
+
+// 安全获取嵌套值 - 避免空指针异常
+getNestedValue({ a: { b: { c: 1 } } }, "a.b.c");        // 返回: 1
+getNestedValue({ a: { b: 1 } }, "a.c", "default");      // 返回: "default"
+getNestedValue(null, "a.b", undefined);                 // 返回: undefined
+
+// 判断空对象/数组 - 支持对象和数组
+isEmpty({});           // 返回: true
+isEmpty([]);           // 返回: true
+isEmpty({ a: 1 });     // 返回: false
+isEmpty([1]);          // 返回: false
+isEmpty(null);         // 返回: true
+isEmpty(undefined);    // 返回: true
 ```
 
-### 🧵 字符串处理 (String Utilities)
+---
 
-字符串格式化和模板处理的实用工具。
+## 🧵 字符串处理 (String Utilities)
+
+字符串格式化和模板处理。
 
 ```typescript
-import { format, parmas } from "iota-utils";
+import { formatStr, templateReplace, decodeParams, encodeParams } from "iota-utils";
 
-// 字符串格式化（类似 C# String.Format）
-const greeting = format("Hello, {0}! Welcome to {1}.", "John", "our app");
-// 结果: 'Hello, John! Welcome to our app.'
+// 字符串替换
+formatStr("Hello %u", "World");  // "Hello World"
 
-const message = format("User {0} scored {1} points in {2}.", "Alice", 95, "Math");
-// 结果: 'User Alice scored 95 points in Math.'
+// 模板替换
+templateReplace("Hello ((name)), age is ((age))", { name: "John", age: 30 });
+// "Hello John, age is 30"
 
-// 查询字符串处理
-const queryString = "name=John+Doe&age=30&city=New+York&active=true";
-const params = parmas(queryString);
-// 结果: { name: 'John Doe', age: '30', city: 'New York', active: 'true' }
+// URL 参数解析
+decodeParams("name=John&age=30");
+// { name: "John", age: "30" }
 
-// 对象转查询字符串
-const obj = { name: "John Doe", age: 30, city: "New York" };
-const query = parmas(obj); // 注意：这里可能需要 encodeParams 函数，文档中是 parmas
-// 假设有 encodeParams: 'name=John+Doe&age=30&city=New+York'
+// 对象转 URL 参数
+encodeParams({ name: "John", age: 30 });
+// "?name=John&age=30"
 ```
 
-### 🌳 树形结构处理 (Tree Utilities)
+---
 
-完整的树形数据结构操作工具集。
+## 🌳 树形结构 (Tree Utilities)
+
+完整的树形数据结构操作工具集，支持树与扁平结构互转、节点查找、搜索和删除。
 
 ```typescript
 import {
@@ -317,689 +291,172 @@ import {
   deleteTreeNode,
   findTreeNode,
   fuzzySearchTree,
-  TreeNode,
+  searchTree,
 } from "iota-utils";
 
-// 定义树节点接口
-interface MyTreeNode {
-  id: number;
-  title: string;
-  children?: MyTreeNode[];
-  expanded?: boolean;
-}
-
-// 示例树结构
-const tree: MyTreeNode = {
-  id: 1,
-  title: "Root",
-  children: [
-    {
-      id: 2,
-      title: "Branch A",
-      children: [
-        { id: 4, title: "Leaf 1" },
-        { id: 5, title: "Leaf 2" },
-      ],
-    },
-    {
-      id: 3,
-      title: "Branch B",
-      children: [{ id: 6, title: "Leaf 3" }],
-    },
-  ],
-};
-
-// 树转扁平结构
-const flat = toFlatTree(tree);
-// 结果: 包含所有节点的扁平数组
-
-// 扁平结构转树
-const restoredTree = toTreeFlat(flat, "root");
-
-// 深拷贝（完整克隆树结构）
-const clonedTree = deepClone(tree);
-
-// 删除节点及其子节点
-const newTree = deleteTreeNode(tree, 2); // 删除 id 为 2 的节点
-
-// 查找节点
-const foundNode = findTreeNode(tree, 5, "id");
-// 返回 id 为 5 的节点
-
-// 模糊搜索
-const searchResults = fuzzySearchTree(tree, "Leaf");
-// 返回所有 title 包含 'Leaf' 的节点
-```
-
-#### 函数详细说明
-
-##### `toFlatTree`
-
-将树形结构转换为扁平结构，递归遍历所有节点并展平。
-
-**参数**：
-
-- `origin`: 树形数据源，数组形式
-
-**返回值**：
-
-- 包含所有节点的扁平数组
-
-**示例**：
-
-```typescript
-const tree = [{ id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }];
-const flat = toFlatTree(tree);
-// 结果: [{ id: 1, name: "Root" }, { id: 2, name: "Child" }]
-```
-
-##### `toTreeFlat`
-
-将扁平结构转换为树形结构，根据 parentId 关联父子关系。
-
-**参数**：
-
-- `origin`: 扁平数据源，数组形式
-- `parentId`: 父级ID，默认为 "root"
-
-**返回值**：
-
-- 转换后的树形结构
-
-**示例**：
-
-```typescript
-const flat = [
-  { id: 1, name: "Root", parentId: "root" },
-  { id: 2, name: "Child", parentId: 1 },
+const tree = [
+  {
+    id: "1",
+    title: "Root",
+    children: [
+      { id: "1-1", title: "Child 1", children: [{ id: "1-1-1", title: "Grandchild" }] },
+      { id: "1-2", title: "Child 2" },
+    ],
+  },
 ];
-const tree = toTreeFlat(flat, "root");
-// 结果: [{ id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }]
+
+// 树转扁平 - 将树形结构展开为一维数组
+toFlatTree(tree);
+// 返回: [{ id: "1", title: "Root" }, { id: "1-1", title: "Child 1" }, { id: "1-1-1", title: "Grandchild" }, { id: "1-2", title: "Child 2" }]
+
+// 扁平转树 - 将一维数组还原为树形结构
+const flatList = [{ id: "1", pid: null, title: "Root" }, { id: "1-1", pid: "1", title: "Child" }];
+toTreeFlat(flatList, null); // 第二个参数为根节点 pid
+
+// 深拷贝 - 递归深拷贝对象或数组
+deepClone(tree); // 返回与原对象完全独立的新对象
+
+// 删除节点 - 根据 id 删除指定节点及其子节点
+deleteTreeNode(tree, "1-1");
+// 返回: [{ id: "1", title: "Root", children: [{ id: "1-2", title: "Child 2" }] }]
+
+// 查找节点 - 查找并返回匹配的第一个节点
+findTreeNode(tree, "1-1");
+// 返回: { id: "1-1", title: "Child 1", children: [...] }
+
+// 模糊搜索树 - 【返回树结构】保留父子关系，过滤匹配的分支
+// 特点：保留树形层级结构，匹配节点及其祖先会被保留
+fuzzySearchTree(tree, "Child");
+// 返回: [{ id: "1", title: "Root", children: [{ id: "1-1", title: "Child 1" }, { id: "1-2", title: "Child 2" }] }]
+
+// 精确搜索 - 【返回平铺数组】只返回匹配的节点，不保留层级
+// 特点：返回扁平化的节点数组，每个节点包含 fullPath 字段表示完整路径
+searchTree(tree, "Child", { nameKey: "title" });
+// 返回: [{ id: "1-1", title: "Child 1", fullPath: "Root/Child 1" }, { id: "1-2", title: "Child 2", fullPath: "Root/Child 2" }]
 ```
 
-##### `findTreeNode`
+### 🔍 搜索函数差异对比
 
-在树形结构中查找指定节点。
+| 函数 | 返回类型 | 保留层级 | 适用场景 |
+|------|----------|----------|----------|
+| `fuzzySearchTree` | 树结构 `T[]` | ✅ 是 | 用于展示树结构的搜索过滤，如树组件搜索 |
+| `searchTree` | 平铺数组 `(T & { fullPath?: string })[]` | ❌ 否 | 用于获取匹配节点的列表，如搜索结果列表展示 |
 
-**参数**：
+**设计差异说明：**
+- **`fuzzySearchTree`**：保留树形结构，匹配节点的祖先节点也会被保留，适合需要展示完整层级关系的场景（如树形菜单搜索）
+- **`searchTree`**：返回平铺的节点数组，每个节点附带 `fullPath` 属性表示从根节点到该节点的路径，适合需要展示搜索结果列表的场景（如全局搜索）
 
-- `origin`: 树形数据源，数组形式
-- `findValue`: 要查找的值
-- `key`: 查找的键名，默认为 "id"
+---
 
-**返回值**：
+## ⚡ 异步处理 (Async Utilities)
 
-- 找到的节点或 null
-
-**示例**：
-
-```typescript
-const tree = [{ id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }];
-const node = findTreeNode(tree, 2, "id");
-// 结果: { id: 2, name: "Child" }
-```
-
-##### `fuzzySearchTree`
-
-在树形结构中模糊搜索节点，支持按指定字段搜索。
-
-**参数**：
-
-- `treeData`: 树形数据源，数组形式
-- `findStr`: 搜索关键字
-- `options`: 搜索配置项
-  - `labelKey`: 搜索字段名，默认为 "title"
-  - `childrenKey`: 子节点字段名，默认为 "children"
-
-**返回值**：
-
-- 包含匹配节点的新树形结构
-
-**示例**：
-
-```typescript
-const tree = [{ id: 1, title: "Root", children: [{ id: 2, title: "Child Node" }] }];
-const results = fuzzySearchTree(tree, "Child");
-// 结果: [{ id: 1, title: "Root", children: [{ id: 2, title: "Child Node" }] }]
-```
-
-```typescript
-const tree = [{ id: 1, name: "Root", nodes: [{ id: 2, name: "Child Node" }] }];
-const results = fuzzySearchTree(tree, "Child", { labelKey: "name", childrenKey: "nodes" });
-// 结果: [{ id: 1, name: "Root", nodes: [{ id: 2, name: "Child Node" }] }]
-```
-
-##### `deleteTreeNode`
-
-删除树形结构中的指定节点及其子节点，返回新的树形结构（纯函数）。
-
-**参数**：
-
-- `origin`: 树形数据源，数组形式
-- `id`: 要删除的节点ID
-- `key`: 节点ID的键名，默认为 "id"
-
-**返回值**：
-
-- 删除节点后的新树形结构
-
-**示例**：
-
-```typescript
-const tree = [{ id: 1, name: "Root", children: [{ id: 2, name: "Child" }] }];
-const newTree = deleteTreeNode(tree, 2);
-// 结果: [{ id: 1, name: "Root", children: [] }]
-```
-
-##### `deepClone`
-
-深拷贝对象或数组，支持处理循环引用、特殊对象类型，并使用迭代方式避免栈溢出。
-
-**参数**：
-
-- `value`: 要克隆的值
-
-**返回值**：
-
-- 深度克隆后的值
-
-**示例**：
-
-```typescript
-const tree = { id: 1, name: "Root", children: [{ id: 2, name: "Child" }] };
-const clonedTree = deepClone(tree);
-// 结果: 与原树结构相同但完全独立的新对象
-
-// 处理循环引用
-const circular = { id: 1 };
-circular.self = circular;
-const clonedCircular = deepClone(circular); // 正确处理循环引用
-```
-
-### ⚡ 异步处理 (Async Utilities)
-
-Go 风格的错误处理，让异步代码更清晰。
+Go 风格的错误处理。
 
 ```typescript
 import { catchError, wrapCatch } from "iota-utils";
 
 // 直接错误捕获
-async function fetchUserData(userId: number) {
-  const [err, data] = await catchError(async () => {
-    const response = await fetch(`/api/users/${userId}`);
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    return await response.json();
-  });
-
-  if (err) {
-    console.error("Failed to fetch user:", err);
-    return null;
-  }
-
-  return data;
-}
-
-// 包装函数使用
-const safeFetchUser = wrapCatch(async (userId: number) => {
-  const response = await fetch(`/api/users/${userId}`);
-  return await response.json();
+const [err, data] = await catchError(async () => {
+  const response = await fetch("/api/data");
+  return response.json();
 });
 
-// 使用包装后的函数
-const [err, user] = await safeFetchUser(123);
 if (err) {
   console.error("Error:", err);
+  return;
+}
+console.log(data);
+
+// 包装函数
+const safeFetch = wrapCatch(fetch);
+const [err2, result] = await safeFetch("/api/data");
+```
+
+---
+
+## ⬆️ 文件上传 (Upload Utilities)
+
+大文件切片上传。
+
+```typescript
+import { uploadSlice } from "iota-utils";
+
+const file = document.querySelector('input[type="file"]').files[0];
+
+const result = await uploadSlice(
+  file,
+  1024 * 1024,           // 1MB 分片大小
+  "/api/upload",          // 上传地址
+  (progress) => console.log(`Progress: ${progress.toFixed(1)}%`),
+  { headers: { Authorization: `Bearer ${token}` } }
+);
+
+if (result.finish) {
+  console.log("Upload completed!");
 } else {
-  console.log("User:", user);
+  console.log("Failed slices:", result.failedSlices);
 }
-
-// 同步函数也可以包装
-const safeParseJson = wrapCatch((jsonString: string) => {
-  return JSON.parse(jsonString);
-});
-
-const [parseErr, parsedData] = safeParseJson('{"name": "John"}');
 ```
 
-### ⬆️ 文件上传 (Upload Utilities)
+---
 
-大文件切片上传，支持进度回调、断点续传、Token 认证和失败重试机制。
+## 🛠️ 通用工具 (Utools)
 
-#### 基础用法
+常用工具函数。
 
 ```typescript
-import { uploadSlice } from "iota-utils";
+import {
+  debounce,
+  throttle,
+  copyText,
+  sleep,
+} from "iota-utils";
 
-async function uploadLargeFile(file: File) {
-  const CHUNK_SIZE = 1024 * 1024; // 1MB
-  const UPLOAD_URL = "https://api.example.com/upload";
+// 防抖
+const debouncedSearch = debounce((query: string) => {
+  console.log("Searching:", query);
+}, 300);
 
-  try {
-    const result = await uploadSlice(file, CHUNK_SIZE, UPLOAD_URL, (progress: number) => {
-      console.log(`Upload progress: ${progress}%`);
-    });
+// 节流
+const throttledScroll = throttle(() => {
+  console.log("Scrolling");
+}, 100);
 
-    if (result.finish) {
-      console.log("Upload completed successfully!");
-    } else {
-      console.log("Some chunks failed:", result.failedSlices);
-    }
-  } catch (error) {
-    console.error("Upload failed:", error);
-  }
-}
+// 复制到剪贴板
+await copyText("Hello!");
+
+// 延时
+await sleep(1000);
+console.log("1 second later...");
 ```
 
-#### 带 Token 认证的完整示例
+---
 
-```typescript
-import { uploadSlice } from "iota-utils";
+## 🆔 UUID 生成 (UUID Utilities)
 
-class FileUploader {
-  private token: string;
-  private refreshToken: string;
-
-  constructor() {
-    this.token = localStorage.getItem("accessToken") || "";
-    this.refreshToken = localStorage.getItem("refreshToken") || "";
-  }
-
-  // 获取 Token（支持自动刷新）
-  private async getValidToken(): Promise<string> {
-    // 检查 Token 是否过期
-    if (this.isTokenExpired(this.token)) {
-      await this.refreshAccessToken();
-    }
-    return this.token;
-  }
-
-  // 刷新 Token
-  private async refreshAccessToken(): Promise<void> {
-    try {
-      const response = await fetch("/api/auth/refresh", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ refreshToken: this.refreshToken }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        this.token = data.accessToken;
-        localStorage.setItem("accessToken", this.token);
-      } else {
-        throw new Error("Token refresh failed");
-      }
-    } catch (error) {
-      console.error("Failed to refresh token:", error);
-      // 重定向到登录页面
-      window.location.href = "/login";
-      throw error;
-    }
-  }
-
-  // 检查 Token 是否过期
-  private isTokenExpired(token: string): boolean {
-    if (!token) return true;
-    try {
-      const payload = JSON.parse(atob(token.split(".")[1]));
-      return payload.exp * 1000 < Date.now();
-    } catch {
-      return true;
-    }
-  }
-
-  // 上传文件（带 Token 和重试机制）
-  async uploadFile(
-    file: File,
-    onProgress?: (progress: number) => void,
-  ): Promise<{ success: boolean; message: string }> {
-    const CHUNK_SIZE = 2 * 1024 * 1024; // 2MB
-    const UPLOAD_URL = "/api/upload/chunk";
-    const MAX_RETRIES = 3; // 最大重试次数
-
-    let retries = 0;
-
-    while (retries < MAX_RETRIES) {
-      try {
-        const token = await this.getValidToken();
-
-        const result = await uploadSlice(file, CHUNK_SIZE, UPLOAD_URL, onProgress, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "X-File-Name": encodeURIComponent(file.name),
-            "X-File-Size": file.size.toString(),
-            "Content-Type": "multipart/form-data",
-          },
-        });
-
-        if (result.finish) {
-          // 所有切片上传成功，通知服务器合并
-          await this.mergeChunks(file);
-          return { success: true, message: "Upload completed" };
-        } else {
-          // 部分切片失败，重试失败的切片
-          console.warn(`Upload incomplete. Failed chunks: ${result.failedSlices.length}`);
-
-          if (retries < MAX_RETRIES - 1) {
-            retries++;
-            console.log(`Retrying... Attempt ${retries}/${MAX_RETRIES}`);
-            // 等待一段时间后重试
-            await new Promise((resolve) => setTimeout(resolve, 1000 * retries));
-          } else {
-            return {
-              success: false,
-              message: `Upload failed after ${MAX_RETRIES} attempts. Failed chunks: ${result.failedSlices.join(", ")}`,
-            };
-          }
-        }
-      } catch (error) {
-        console.error("Upload error:", error);
-
-        if (retries < MAX_RETRIES - 1) {
-          retries++;
-          console.log(`Retrying... Attempt ${retries}/${MAX_RETRIES}`);
-          await new Promise((resolve) => setTimeout(resolve, 1000 * retries));
-        } else {
-          return {
-            success: false,
-            message: `Upload failed: ${error instanceof Error ? error.message : "Unknown error"}`,
-          };
-        }
-      }
-    }
-
-    return { success: false, message: "Upload failed" };
-  }
-
-  // 通知服务器合并切片
-  private async mergeChunks(file: File): Promise<void> {
-    const token = await this.getValidToken();
-    const fileId = file.name + "-" + file.size;
-
-    const response = await fetch("/api/upload/merge", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        fileName: file.name,
-        fileId: fileId,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to merge chunks");
-    }
-  }
-}
-
-// 使用示例
-const uploader = new FileUploader();
-
-async function handleFileSelect(event: Event) {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-
-  if (!file) return;
-
-  // 显示进度条
-  const progressBar = document.getElementById("progress-bar") as HTMLProgressElement;
-  const statusText = document.getElementById("status-text");
-
-  const result = await uploader.uploadFile(file, (progress) => {
-    progressBar.value = progress;
-    if (statusText) {
-      statusText.textContent = `Uploading... ${progress.toFixed(1)}%`;
-    }
-  });
-
-  if (result.success) {
-    if (statusText) statusText.textContent = "Upload completed!";
-    alert("File uploaded successfully!");
-  } else {
-    if (statusText) statusText.textContent = result.message;
-    alert(`Upload failed: ${result.message}`);
-  }
-}
-```
-
-#### 带暂停/恢复功能的上传
-
-```typescript
-import { uploadSlice } from "iota-utils";
-
-class ResumableUploader {
-  private abortController: AbortController | null = null;
-  private isPaused = false;
-  private pauseResolve: (() => void) | null = null;
-
-  // 上传文件（支持暂停）
-  async uploadFile(
-    file: File,
-    onProgress?: (progress: number) => void,
-  ): Promise<{ finish: boolean; uploadedSlices: number[]; failedSlices: number[] }> {
-    const CHUNK_SIZE = 1024 * 1024; // 1MB
-    const UPLOAD_URL = "/api/upload/chunk";
-    const token = localStorage.getItem("accessToken") || "";
-
-    const totalSlices = Math.ceil(file.size / CHUNK_SIZE);
-    const fileId = file.name + "-" + file.size;
-    const localStorageKey = `uploaded-slices-${fileId}`;
-
-    // 加载已上传的切片
-    const savedSlices = localStorage.getItem(localStorageKey);
-    const uploadedSlices = new Set<number>(savedSlices ? JSON.parse(savedSlices) : []);
-    const failedSlices: number[] = [];
-
-    for (let index = 0; index < totalSlices; index++) {
-      // 检查是否暂停
-      if (this.isPaused) {
-        await this.waitForResume();
-      }
-
-      if (uploadedSlices.has(index)) {
-        continue;
-      }
-
-      const start = index * CHUNK_SIZE;
-      const end = Math.min(start + CHUNK_SIZE, file.size);
-      const slice = file.slice(start, end);
-
-      const formData = new FormData();
-      formData.append("file", slice);
-      formData.append("fileId", fileId);
-      formData.append("index", index.toString());
-      formData.append("totalSlices", totalSlices.toString());
-
-      try {
-        await this.uploadChunk(
-          formData,
-          UPLOAD_URL,
-          token,
-          onProgress,
-          uploadedSlices,
-          totalSlices,
-        );
-        uploadedSlices.add(index);
-
-        // 保存进度到本地存储
-        localStorage.setItem(localStorageKey, JSON.stringify(Array.from(uploadedSlices)));
-      } catch (error) {
-        console.error(`Chunk ${index} upload failed:`, error);
-        failedSlices.push(index);
-      }
-    }
-
-    // 上传完成，清理本地存储
-    if (failedSlices.length === 0) {
-      localStorage.removeItem(localStorageKey);
-    }
-
-    return {
-      finish: failedSlices.length === 0,
-      uploadedSlices: Array.from(uploadedSlices),
-      failedSlices,
-    };
-  }
-
-  // 上传单个切片
-  private async uploadChunk(
-    formData: FormData,
-    uploadUrl: string,
-    token: string,
-    onProgress?: (progress: number) => void,
-    uploadedSlices?: Set<number>,
-    totalSlices?: number,
-  ): Promise<void> {
-    return new Promise((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      this.abortController = new AbortController();
-
-      xhr.open("POST", uploadUrl, true);
-      xhr.setRequestHeader("Authorization", `Bearer ${token}`);
-
-      xhr.upload.onprogress = (event) => {
-        if (event.lengthComputable && onProgress && uploadedSlices && totalSlices) {
-          const chunkProgress = event.loaded / event.total;
-          const totalProgress = ((uploadedSlices.size + chunkProgress) / totalSlices) * 100;
-          onProgress(totalProgress);
-        }
-      };
-
-      xhr.onload = () => {
-        if (xhr.status === 200) {
-          resolve();
-        } else {
-          reject(new Error(`Upload failed: ${xhr.status}`));
-        }
-      };
-
-      xhr.onerror = () => reject(new Error("Network error"));
-      xhr.onabort = () => reject(new Error("Upload aborted"));
-
-      // 监听取消信号
-      this.abortController.signal.addEventListener("abort", () => {
-        xhr.abort();
-      });
-
-      xhr.send(formData);
-    });
-  }
-
-  // 暂停上传
-  pause(): void {
-    this.isPaused = true;
-    console.log("Upload paused");
-  }
-
-  // 恢复上传
-  resume(): void {
-    this.isPaused = false;
-    if (this.pauseResolve) {
-      this.pauseResolve();
-      this.pauseResolve = null;
-    }
-    console.log("Upload resumed");
-  }
-
-  // 取消上传
-  cancel(): void {
-    if (this.abortController) {
-      this.abortController.abort();
-    }
-    this.isPaused = false;
-    console.log("Upload cancelled");
-  }
-
-  // 等待恢复
-  private waitForResume(): Promise<void> {
-    return new Promise((resolve) => {
-      this.pauseResolve = resolve;
-    });
-  }
-}
-
-// 使用示例
-const uploader = new ResumableUploader();
-
-// 开始上传
-async function startUpload(file: File) {
-  const result = await uploader.uploadFile(file, (progress) => {
-    console.log(`Progress: ${progress.toFixed(1)}%`);
-  });
-
-  if (result.finish) {
-    console.log("Upload completed!");
-  } else {
-    console.log("Upload incomplete. Failed chunks:", result.failedSlices);
-  }
-}
-
-// 控制按钮事件
-document.getElementById("pause-btn")?.addEventListener("click", () => uploader.pause());
-document.getElementById("resume-btn")?.addEventListener("click", () => uploader.resume());
-document.getElementById("cancel-btn")?.addEventListener("click", () => uploader.cancel());
-```
-
-#### 配置选项
-
-```typescript
-interface UploadConfig {
-  headers?: Record<string, string>; // 自定义请求头（如 Token）
-  onSliceProgress?: (progress: number) => void; // 单个切片进度回调
-}
-
-interface UploadResult {
-  finish: boolean; // 是否全部上传成功
-  uploadedSlices: number[]; // 已上传的切片索引
-  failedSlices: number[]; // 上传失败的切片索引
-}
-```
-
-#### 使用场景
-
-- **大文件上传**：视频、图片、文档等大文件分片上传
-- **断点续传**：网络中断后自动恢复上传，避免重复上传
-- **Token 认证**：需要身份验证的上传场景
-- **进度监控**：实时显示上传进度，提升用户体验
-- **失败重试**：自动重试失败的切片，提高上传成功率
-- **暂停/恢复**：用户可以控制上传过程
-
-### 🆔 UUID 生成 (UUID Utilities)
-
-灵活的唯一标识符生成工具。
+唯一标识符生成。
 
 ```typescript
 import { generateUUID, generateString } from "iota-utils";
 
-// 生成标准 UUID v4
-const uuid = generateUUID();
-// 示例: "550e8400-e29b-41d4-a716-446655440000"
+// 标准 UUID v4
+generateUUID();
+// "550e8400-e29b-41d4-a716-446655440000"
 
-// 使用自定义模板
-const customId = generateUUID("xxxx-yyyy-zzzz");
-// 示例: "a1b2-c3d4-e5f6"
+// 自定义模板
+generateUUID("xxxx-xxxx");
+// "a1b2-c3d4"
 
-// 生成随机字符串（字母开头）
-const randomStr = generateString(); // 默认 8 位
-// 示例: "Ak7x9Pq2"
-
-const longStr = generateString(16);
-// 示例: "Bw3mK9nX5vY2pQ8r"
-
-// 生成指定长度的随机字符串
-const shortId = generateString(4);
-// 示例: "X9k2"
+// 随机字符串（字母开头）
+generateString();     // 默认 8 位: "Ak7x9Pq2"
+generateString(16);   // 自定义长度: "Bw3mK9nX5vY2pQ8r"
 ```
 
-### 📅 日期处理 (Date Utilities)
+---
 
-日历生成和日期操作工具。
+## 📅 日期处理 (Date Utilities)
+
+日历生成工具。
 
 ```typescript
 import { generateCalendar } from "iota-utils";
@@ -1008,205 +465,80 @@ interface CalendarDay {
   date: Date;
   meta: {
     year: number;
-    month: number; // 1-12
-    day: number; // 1-31
+    month: number;
+    day: number;
     dayOfWeek: string;
     type: "prev" | "current" | "next";
     formattedDate: string;
   };
 }
 
-// 生成指定年月的完整日历数据
-const calendar: CalendarDay[] = generateCalendar(2024, 3); // 2024年3月
+const calendar: CalendarDay[] = generateCalendar(2024, 3);
 
-// 日历数据包含：
-// - 上个月的尾部日期（用于填充日历网格）
-// - 当月的完整日期
-// - 下个月的开头日期（用于填充日历网格）
-
-// 使用示例：渲染日历组件
 calendar.forEach((day) => {
-  const { date, meta } = day;
-  if (meta.type === "current") {
-    console.log(`${meta.formattedDate}: ${meta.dayOfWeek}`);
+  if (day.meta.type === "current") {
+    console.log(`${day.meta.formattedDate}: ${day.meta.dayOfWeek}`);
   }
 });
 ```
 
-### 🛠️ 通用工具 (General Utilities)
+---
 
-防抖、节流、复制文本、延时等常用工具函数。
+## 🎨 水印工具 (Watermark)
 
-```typescript
-import { debounce, throttle, copyText, sleep } from "iota-utils";
-
-// 防抖函数
-const debouncedSearch = debounce((query: string) => {
-  console.log("Searching for:", query);
-  // 执行搜索逻辑...
-}, 300);
-
-// 使用防抖搜索
-debouncedSearch("hello");
-debouncedSearch("hello world"); // 只有最后一次调用会执行
-
-// 节流函数
-const throttledScroll = throttle(() => {
-  console.log("Scroll event");
-}, 100);
-
-// 窗口滚动事件
-window.addEventListener("scroll", throttledScroll);
-
-// 复制文本到剪贴板
-await copyText("Hello, World!");
-
-// 延时执行
-await sleep(1000); // 暂停 1 秒
-console.log("1 second later...");
-
-// 组合使用：带防抖的异步操作
-const debouncedAsyncSave = debounce(async (data: any) => {
-  const [err] = await catchError(async () => {
-    await saveToServer(data);
-  });
-  if (err) {
-    console.error("Save failed:", err);
-  }
-}, 500);
-```
-
-### 🎨 水印工具 (Watermark)
-
-灵活的页面水印解决方案，支持自定义样式和容器。
+页面水印解决方案。
 
 ```typescript
 import { watermark } from "iota-utils";
 
 // 设置全屏水印
-watermark.set("机密文件 - 请勿外传");
+watermark.set("机密文件");
 
-// 自定义水印样式
+// 自定义样式
 watermark.setOptions({
   width: 400,
   height: 200,
   fontSize: 18,
-  fontFamily: "Arial",
   color: "rgba(255, 0, 0, 0.15)",
   rotate: -30,
-  zIndex: 99999,
 });
 
-// 在指定容器中设置水印
-const container = document.getElementById("content-area");
-watermark.set("内部文档", container);
+// 指定容器
+watermark.set("内部文档", containerElement);
 
-// 清除所有水印
+// 清除水印
 watermark.clear();
 ```
 
-#### 配置选项
-
-```typescript
-interface WatermarkOptions {
-  width?: number; // 水印宽度，默认 300
-  height?: number; // 水印高度，默认 180
-  fontSize?: number; // 字体大小，默认 15
-  fontFamily?: string; // 字体，默认 "Vedana"
-  color?: string; // 颜色，默认 "rgba(0, 0, 0, 0.1)"
-  rotate?: number; // 旋转角度，默认 -40
-  zIndex?: number; // 层级，默认 100000
-}
-```
-
-#### 使用场景
-
-- **文档保护**：在敏感文档页面添加水印
-- **版权保护**：在图片或内容区域添加版权水印
-- **安全审计**：在管理后台添加用户信息水印
-- **临时标记**：在预览或测试环境添加标记水印
+---
 
 ## 类型定义
 
 ```typescript
-// 错误结果类型
-export type ErrorResult<T> = [Error | null, T | undefined];
-
-// 树节点接口
-export interface TreeNode {
-  id: string | number;
-  children?: TreeNode[];
-  [key: string]: any;
+// 存储变化事件
+interface StorageChangeEvent extends Event {
+  key: string;
+  newValue: string;
+  oldValue: string | null;
+  storageArea: "local" | "session";
 }
 
-// 存储监听配置
-export interface MonitorStorageOptions {
-  type: "local" | "session" | "both";
-  emitUnchanged?: boolean;
-  onError?: (error: Error) => void;
+// 水印配置
+interface WatermarkOptions {
+  width?: number;
+  height?: number;
+  fontSize?: number;
+  fontFamily?: string;
+  color?: string;
+  rotate?: number;
+  zIndex?: number;
 }
 
-// 文件上传配置
-export interface UploadConfig {
-  headers?: Record<string, string>;
-  timeout?: number;
-  retries?: number;
-  [key: string]: any;
-}
+// 错误结果
+type ErrorResult<T> = [Error | null, T | undefined];
 ```
 
-## 最佳实践
-
-### 1. 错误处理
-
-```typescript
-// ✅ 推荐：使用 catchError 进行统一错误处理
-const [err, data] = await catchError(async () => {
-  return await apiCall();
-});
-if (err) {
-  handleError(err);
-  return;
-}
-processData(data);
-
-// ❌ 避免：传统的 try-catch
-try {
-  const data = await apiCall();
-  processData(data);
-} catch (err) {
-  handleError(err);
-}
-```
-
-### 2. 类型安全
-
-```typescript
-// ✅ 利用 TypeScript 类型推断
-const [err, user] = await catchError(fetchUser);
-if (err) return;
-// user 的类型被正确推断，无需额外类型断言
-```
-
-### 3. 性能优化
-
-```typescript
-// ✅ 合理使用防抖和节流
-const debouncedSearch = debounce(searchAPI, 300);
-const throttledResize = throttle(handleResize, 100);
-
-// ✅ 批量存储操作
-setLocalStorage("batchData", largeObject);
-```
-
-### 4. 内存管理
-
-```typescript
-// ✅ 及时清理监听器
-const cleanup = monitorStorage({ type: "both" });
-// ... 使用中 ...
-cleanup(); // 清理以防止内存泄漏
-```
+---
 
 ## 浏览器兼容性
 
@@ -1215,36 +547,25 @@ cleanup(); // 清理以防止内存泄漏
 - Safari 12+
 - Edge 79+
 
+## 相关项目
+
+### iota-react-admin - React 后台管理系统模版
+
+**项目地址**: [https://github.com/iotaoo/iota-react-admin](https://github.com/iotaoo/iota-react-admin)
+
+### iota-fetch - Axios 二次封装
+
+**项目地址**: [https://github.com/iotaoo/iota-fetch](https://github.com/iotaoo/iota-fetch)
+
+---
+
 ## 许可证
 
 MIT License - 详见 [LICENSE](LICENSE) 文件
 
-## 发布与版本管理
-
-项目自带一个辅助脚本 `npm run release`（执行 `node scripts/publish.js`），用于自动：
-
-1. 询问或自动计算下一个语义版本号
-2. 运行生产构建
-3. 提交 `package.json` 修改并打 Git 标签
-4. 推送代码和标签到远程仓库
-5. 发布到 npm
-
-脚本会在开始前检查工作区是否干净，失败时会回滚版本号。它还会自动检测已有的 Git 标签，如果用户输入的版本已经被使用，会自动递增直到找到可用的版本号并给出提示。
-
-> ⚠️ 如果你手动创建了标签（例如 `v0.1.6`），再运行 `npm run release` 时脚本会跳过已有版本并继续到下一个可用版本，避免冲突。
-
-需要手动删除旧标签时可以执行：
-
-```bash
-# 删除本地标签
-git tag -d v0.1.6
-# 同步删除远程标签
-git push --delete origin v0.1.6
-```
-
 ## 贡献
 
-欢迎提交 Issue 和 Pull Request！在贡献代码前，请确保：
+欢迎提交 Issue 和 Pull Request！
 
 1. 所有测试通过：`npm test`
 2. 代码格式化：`npm run lint`
