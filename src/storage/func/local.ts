@@ -38,3 +38,16 @@ export function removeLocalStorageKey(...args: string[]) {
   });
   return errArgs.length ? { errMsg: "error param", errKey: errArgs } : undefined;
 }
+
+/**
+ * @description: remove (alias)
+ * @param {...string} keys
+ */
+export const removeLocalStorage = removeLocalStorageKey;
+
+/**
+ * @description: clear all localStorage
+ */
+export function clearLocalStorage(): void {
+  localStorage.clear();
+}

@@ -1,1 +1,1 @@
-export * from "./generateCalendar";
+export * from "./func/generateCalendar";

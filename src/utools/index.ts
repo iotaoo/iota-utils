@@ -1,8 +1,7 @@
-export * from "./typeof";
-export * from "./sleep";
-export * from "./copyText";
-export * from "./debounce";
-export * from "./throttle";
-export * from "./errorCatch";
-export type { ErrorResult } from "./errorCatch";
-
+export * from "./func/typeof";
+export * from "./func/sleep";
+export * from "./func/copyText";
+export * from "./func/debounce";
+export * from "./func/throttle";
+export * from "./func/errorCatch";
+export type { ErrorResult } from "./func/errorCatch";

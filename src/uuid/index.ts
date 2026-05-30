@@ -1,2 +1,2 @@
-export * from "./generateUUID";
-export * from "./generateString";
+export * from "./func/generateUUID";
+export * from "./func/generateString";

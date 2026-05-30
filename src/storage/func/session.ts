@@ -38,3 +38,16 @@ export function removeSessionStorageKey(...args: string[]) {
   });
   return errArgs.length ? { errMsg: "error param", errKey: errArgs } : undefined;
 }
+
+/**
+ * @description: remove sessionStorage (alias)
+ * @param {...string} keys
+ */
+export const removeSessionStorage = removeSessionStorageKey;
+
+/**
+ * @description: clear all sessionStorage
+ */
+export function clearSessionStorage(): void {
+  sessionStorage.clear();
+}

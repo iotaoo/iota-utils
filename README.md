@@ -89,37 +89,46 @@ if (isArray(value)) {
 
 ## 💾 存储操作 (Storage Utilities)
 
-完整的浏览器存储解决方案。
+完整的浏览器存储解决方案，支持 localStorage 和 sessionStorage 的操作与监听。
 
 ```typescript
 import {
   setLocalStorage,
   getLocalStorage,
+  removeLocalStorage,
   removeLocalStorageKey,
+  clearLocalStorage,
   setSessionStorage,
   getSessionStorage,
+  removeSessionStorage,
   removeSessionStorageKey,
+  clearSessionStorage,
   monitorStorage,
 } from "iota-utils";
 
 // LocalStorage 操作
-setLocalStorage("user", { id: 1, name: "John" });
-const user = getLocalStorage("user");
-removeLocalStorageKey("user");
+setLocalStorage("user", { id: 1, name: "John" });  // 存储数据（自动序列化对象）
+const user = getLocalStorage("user");                // 获取数据（自动解析 JSON）
+removeLocalStorage("user");                          // 删除单个 key（removeLocalStorageKey 的别名）
+removeLocalStorageKey("key1", "key2", "key3");      // 批量删除多个 key
+clearLocalStorage();                                 // 清空所有 localStorage
 
 // SessionStorage 操作
-setSessionStorage("token", "abc123");
-const token = getSessionStorage("token");
-
-// 批量删除
-removeLocalStorageKey("key1", "key2", "key3");
+setSessionStorage("token", "abc123");               // 存储会话数据
+const token = getSessionStorage("token");            // 获取会话数据
+removeSessionStorage("token");                       // 删除单个 key（removeSessionStorageKey 的别名）
+removeSessionStorageKey("key1", "key2");            // 批量删除
+clearSessionStorage();                               // 清空所有 sessionStorage
 
 // 监听存储变化
-const cleanup = monitorStorage({ type: "local" });
+const cleanup = monitorStorage({ type: "both" });    // 监听 local 和 session
 window.addEventListener("local", (e) => {
-  console.log("Storage changed:", e.detail);
+  console.log("LocalStorage changed:", e.key, e.newValue);
 });
-cleanup();
+window.addEventListener("session", (e) => {
+  console.log("SessionStorage changed:", e.key, e.newValue);
+});
+cleanup();  // 停止监听
 ```
 
 ---
@@ -149,8 +158,8 @@ downStream("https://api.example.com/file.pdf", "document.pdf", token, { id: 123 
 
 ```typescript
 import {
-  arraySlice,
-  uniqBy,
+  arrChunk,
+  uniqueBy,
   removeNullish,
   findByKey,
   filterByKeys,
@@ -166,11 +175,12 @@ const users = [
   { id: 1, name: "John", department: "IT" },
 ];
 
-// 数组分块 - 将数组按指定大小分割
-arraySlice([1, 2, 3, 4, 5], 2);  // [[1, 2], [3, 4], [5]]
+// 数组分块 - 将数组按指定大小分割成多个子数组
+arrChunk([1, 2, 3, 4, 5], 2);  // [[1, 2], [3, 4], [5]]
+arrChunk([1, 2, 3], 2, { fillRemaining: true, fillValue: 0 }); // [[1, 2], [3, 0]]
 
 // 去重 - 根据指定键去重，返回新数组
-uniqBy(users, "id");
+uniqueBy(users, "id");
 // [{ id: 1, name: "John", department: "IT" }, { id: 2, name: "Jane", department: "HR" }]
 
 // 移除 null/undefined - 保留 0, "", false 等假值
