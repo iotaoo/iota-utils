@@ -13,11 +13,11 @@
 ## 安装
 
 ```bash
-npm install iota-utils
+npm install iota-utools
 # 或
-yarn add iota-utils
+yarn add iota-utools
 # 或
-pnpm add iota-utils
+pnpm add iota-utools
 ```
 
 ## 快速开始
@@ -39,19 +39,19 @@ const [err, data] = await catchError(async () => {
 
 ## 功能模块
 
-| 模块 | 说明 | 函数数量 |
-|------|------|----------|
-| [array](#-数组处理-array-utilities) | 数组操作工具 | 9 |
-| [date](#-日期处理-date-utilities) | 日期日历生成 | 1 |
-| [down](#-文件下载-down-utilities) | 文件下载 | 2 |
-| [object](#-对象处理-object-utilities) | 对象操作 | 7 |
-| [storage](#-存储操作-storage-utilities) | 本地存储 | 7 |
-| [string](#-字符串处理-string-utilities) | 字符串格式化 | 4 |
-| [tree](#-树形结构-tree-utilities) | 树结构操作 | 8 |
-| [upload](#-文件上传-upload-utilities) | 大文件上传 | 1 |
-| [utools](#-通用工具-utools) | 防抖节流等 | 7 |
-| [uuid](#-uuid生成-uuid-utilities) | ID生成 | 2 |
-| [watermark](#-水印工具-watermark) | 页面水印 | 1 |
+| 模块                                    | 说明         | 函数数量 |
+| --------------------------------------- | ------------ | -------- |
+| [array](#-数组处理-array-utilities)     | 数组操作工具 | 9        |
+| [date](#-日期处理-date-utilities)       | 日期日历生成 | 1        |
+| [down](#-文件下载-down-utilities)       | 文件下载     | 2        |
+| [object](#-对象处理-object-utilities)   | 对象操作     | 7        |
+| [storage](#-存储操作-storage-utilities) | 本地存储     | 7        |
+| [string](#-字符串处理-string-utilities) | 字符串格式化 | 4        |
+| [tree](#-树形结构-tree-utilities)       | 树结构操作   | 8        |
+| [upload](#-文件上传-upload-utilities)   | 大文件上传   | 1        |
+| [utools](#-通用工具-utools)             | 防抖节流等   | 7        |
+| [uuid](#-uuid生成-uuid-utilities)       | ID生成       | 2        |
+| [watermark](#-水印工具-watermark)       | 页面水印     | 1        |
 
 ---
 
@@ -71,13 +71,13 @@ import {
 } from "iota-utils";
 
 // 获取精确类型名称
-getTypeof([]);        // 'array'
-getTypeof({});        // 'object'
-getTypeof("");         // 'string'
-getTypeof(42);        // 'number'
-getTypeof(true);      // 'boolean'
-getTypeof(() => {});  // 'function'
-getTypeof(null);      // 'null'
+getTypeof([]); // 'array'
+getTypeof({}); // 'object'
+getTypeof(""); // 'string'
+getTypeof(42); // 'number'
+getTypeof(true); // 'boolean'
+getTypeof(() => {}); // 'function'
+getTypeof(null); // 'null'
 
 // 类型守卫函数
 if (isArray(value)) {
@@ -107,28 +107,28 @@ import {
 } from "iota-utils";
 
 // LocalStorage 操作
-setLocalStorage("user", { id: 1, name: "John" });  // 存储数据（自动序列化对象）
-const user = getLocalStorage("user");                // 获取数据（自动解析 JSON）
-removeLocalStorage("user");                          // 删除单个 key（removeLocalStorageKey 的别名）
-removeLocalStorageKey("key1", "key2", "key3");      // 批量删除多个 key
-clearLocalStorage();                                 // 清空所有 localStorage
+setLocalStorage("user", { id: 1, name: "John" }); // 存储数据（自动序列化对象）
+const user = getLocalStorage("user"); // 获取数据（自动解析 JSON）
+removeLocalStorage("user"); // 删除单个 key（removeLocalStorageKey 的别名）
+removeLocalStorageKey("key1", "key2", "key3"); // 批量删除多个 key
+clearLocalStorage(); // 清空所有 localStorage
 
 // SessionStorage 操作
-setSessionStorage("token", "abc123");               // 存储会话数据
-const token = getSessionStorage("token");            // 获取会话数据
-removeSessionStorage("token");                       // 删除单个 key（removeSessionStorageKey 的别名）
-removeSessionStorageKey("key1", "key2");            // 批量删除
-clearSessionStorage();                               // 清空所有 sessionStorage
+setSessionStorage("token", "abc123"); // 存储会话数据
+const token = getSessionStorage("token"); // 获取会话数据
+removeSessionStorage("token"); // 删除单个 key（removeSessionStorageKey 的别名）
+removeSessionStorageKey("key1", "key2"); // 批量删除
+clearSessionStorage(); // 清空所有 sessionStorage
 
 // 监听存储变化
-const cleanup = monitorStorage({ type: "both" });    // 监听 local 和 session
+const cleanup = monitorStorage({ type: "both" }); // 监听 local 和 session
 window.addEventListener("local", (e) => {
   console.log("LocalStorage changed:", e.key, e.newValue);
 });
 window.addEventListener("session", (e) => {
   console.log("SessionStorage changed:", e.key, e.newValue);
 });
-cleanup();  // 停止监听
+cleanup(); // 停止监听
 ```
 
 ---
@@ -176,7 +176,7 @@ const users = [
 ];
 
 // 数组分块 - 将数组按指定大小分割成多个子数组
-arrChunk([1, 2, 3, 4, 5], 2);  // [[1, 2], [3, 4], [5]]
+arrChunk([1, 2, 3, 4, 5], 2); // [[1, 2], [3, 4], [5]]
 arrChunk([1, 2, 3], 2, { fillRemaining: true, fillValue: 0 }); // [[1, 2], [3, 0]]
 
 // 去重 - 根据指定键去重，返回新数组
@@ -184,10 +184,10 @@ uniqueBy(users, "id");
 // [{ id: 1, name: "John", department: "IT" }, { id: 2, name: "Jane", department: "HR" }]
 
 // 移除 null/undefined - 保留 0, "", false 等假值
-removeNullish([0, null, undefined, "", false]);  // [0, "", false]
+removeNullish([0, null, undefined, "", false]); // [0, "", false]
 
 // 按键查找 - 在数组中查找指定键值的第一个元素
-findByKey(users, 2);              // { id: 2, name: "Jane", department: "HR" }
+findByKey(users, 2); // { id: 2, name: "Jane", department: "HR" }
 findByKey(users, "John", "name"); // { id: 1, name: "John", department: "IT" }
 
 // 按键数组过滤 - 保留指定键值的元素
@@ -233,7 +233,7 @@ flattenObject({ user: { name: "John", address: { city: "NYC" } } });
 // 返回: { 'user.name': 'John', 'user.address.city': 'NYC' }
 
 // 还原扁平对象 - 将点分隔的对象还原为嵌套结构
-restoreObject({ 'user.name': 'John', 'user.age': 30 });
+restoreObject({ "user.name": "John", "user.age": 30 });
 // 返回: { user: { name: 'John', age: 30 } }
 
 // 选取属性 - 只保留指定的属性
@@ -249,17 +249,17 @@ merge({ a: { x: 1, y: 10 } }, { a: { y: 2 } }, { b: 3 });
 // 返回: { a: { x: 1, y: 2 }, b: 3 }
 
 // 安全获取嵌套值 - 避免空指针异常
-getNestedValue({ a: { b: { c: 1 } } }, "a.b.c");        // 返回: 1
-getNestedValue({ a: { b: 1 } }, "a.c", "default");      // 返回: "default"
-getNestedValue(null, "a.b", undefined);                 // 返回: undefined
+getNestedValue({ a: { b: { c: 1 } } }, "a.b.c"); // 返回: 1
+getNestedValue({ a: { b: 1 } }, "a.c", "default"); // 返回: "default"
+getNestedValue(null, "a.b", undefined); // 返回: undefined
 
 // 判断空对象/数组 - 支持对象和数组
-isEmpty({});           // 返回: true
-isEmpty([]);           // 返回: true
-isEmpty({ a: 1 });     // 返回: false
-isEmpty([1]);          // 返回: false
-isEmpty(null);         // 返回: true
-isEmpty(undefined);    // 返回: true
+isEmpty({}); // 返回: true
+isEmpty([]); // 返回: true
+isEmpty({ a: 1 }); // 返回: false
+isEmpty([1]); // 返回: false
+isEmpty(null); // 返回: true
+isEmpty(undefined); // 返回: true
 ```
 
 ---
@@ -272,7 +272,7 @@ isEmpty(undefined);    // 返回: true
 import { formatStr, templateReplace, decodeParams, encodeParams } from "iota-utils";
 
 // 字符串替换
-formatStr("Hello %u", "World");  // "Hello World"
+formatStr("Hello %u", "World"); // "Hello World"
 
 // 模板替换
 templateReplace("Hello ((name)), age is ((age))", { name: "John", age: 30 });
@@ -320,7 +320,10 @@ toFlatTree(tree);
 // 返回: [{ id: "1", title: "Root" }, { id: "1-1", title: "Child 1" }, { id: "1-1-1", title: "Grandchild" }, { id: "1-2", title: "Child 2" }]
 
 // 扁平转树 - 将一维数组还原为树形结构
-const flatList = [{ id: "1", pid: null, title: "Root" }, { id: "1-1", pid: "1", title: "Child" }];
+const flatList = [
+  { id: "1", pid: null, title: "Root" },
+  { id: "1-1", pid: "1", title: "Child" },
+];
 toTreeFlat(flatList, null); // 第二个参数为根节点 pid
 
 // 深拷贝 - 递归深拷贝对象或数组
@@ -347,12 +350,13 @@ searchTree(tree, "Child", { nameKey: "title" });
 
 ### 🔍 搜索函数差异对比
 
-| 函数 | 返回类型 | 保留层级 | 适用场景 |
-|------|----------|----------|----------|
-| `fuzzySearchTree` | 树结构 `T[]` | ✅ 是 | 用于展示树结构的搜索过滤，如树组件搜索 |
-| `searchTree` | 平铺数组 `(T & { fullPath?: string })[]` | ❌ 否 | 用于获取匹配节点的列表，如搜索结果列表展示 |
+| 函数              | 返回类型                                 | 保留层级 | 适用场景                                   |
+| ----------------- | ---------------------------------------- | -------- | ------------------------------------------ |
+| `fuzzySearchTree` | 树结构 `T[]`                             | ✅ 是    | 用于展示树结构的搜索过滤，如树组件搜索     |
+| `searchTree`      | 平铺数组 `(T & { fullPath?: string })[]` | ❌ 否    | 用于获取匹配节点的列表，如搜索结果列表展示 |
 
 **设计差异说明：**
+
 - **`fuzzySearchTree`**：保留树形结构，匹配节点的祖先节点也会被保留，适合需要展示完整层级关系的场景（如树形菜单搜索）
 - **`searchTree`**：返回平铺的节点数组，每个节点附带 `fullPath` 属性表示从根节点到该节点的路径，适合需要展示搜索结果列表的场景（如全局搜索）
 
@@ -395,10 +399,10 @@ const file = document.querySelector('input[type="file"]').files[0];
 
 const result = await uploadSlice(
   file,
-  1024 * 1024,           // 1MB 分片大小
-  "/api/upload",          // 上传地址
+  1024 * 1024, // 1MB 分片大小
+  "/api/upload", // 上传地址
   (progress) => console.log(`Progress: ${progress.toFixed(1)}%`),
-  { headers: { Authorization: `Bearer ${token}` } }
+  { headers: { Authorization: `Bearer ${token}` } },
 );
 
 if (result.finish) {
@@ -415,12 +419,7 @@ if (result.finish) {
 常用工具函数。
 
 ```typescript
-import {
-  debounce,
-  throttle,
-  copyText,
-  sleep,
-} from "iota-utils";
+import { debounce, throttle, copyText, sleep } from "iota-utils";
 
 // 防抖
 const debouncedSearch = debounce((query: string) => {
@@ -458,8 +457,8 @@ generateUUID("xxxx-xxxx");
 // "a1b2-c3d4"
 
 // 随机字符串（字母开头）
-generateString();     // 默认 8 位: "Ak7x9Pq2"
-generateString(16);   // 自定义长度: "Bw3mK9nX5vY2pQ8r"
+generateString(); // 默认 8 位: "Ak7x9Pq2"
+generateString(16); // 自定义长度: "Bw3mK9nX5vY2pQ8r"
 ```
 
 ---
