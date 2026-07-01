@@ -1,5 +1,22 @@
 # 更新日志
 
+## 1.1.15
+
+### 修复
+
+- `deleteTreeNode` 改为迭代实现，解决递归栈溢出问题，同时消除副作用，确保不修改原始数据
+- `fuzzySearchTree` 改为迭代实现，解决递归栈溢出问题，同时消除副作用，确保不修改原始数据
+- `searchTree` 改为迭代实现，解决递归栈溢出问题，优化 `getName` 逻辑使用 `searchKeys` 查找第一个非空值
+- `toFlatTree` 改为迭代实现，解决递归栈溢出问题，使用 `pop()/push()` 替代 `shift()/unshift()` 优化性能（O(N)）
+- `toTreeFlat` 改为迭代实现，使用 Map 存储节点，解决递归栈溢出问题，时间复杂度优化为 O(N)
+
+### 新增测试
+
+- 为 `fuzzySearchTree` 和 `searchTree` 添加深度嵌套树测试（5层），验证栈溢出修复
+- 为 `fuzzySearchTree` 和 `searchTree` 添加大型树测试（110个节点），验证性能
+- 为 `fuzzySearchTree` 和 `searchTree` 添加多匹配场景测试
+- 为 `fuzzySearchTree` 和 `searchTree` 添加副作用验证测试，确保不修改原始数据
+
 ## 1.1.14
 
 ### 重命名
