@@ -28,6 +28,46 @@ const flatList = [
   { id: "3-3-1", title: "Node 3-3-1", parentId: "3-2-1" },
 ];
 
+const deepTree: any[] = (() => {
+  let node: any = { id: "deep-5", title: "Deep Node 5" };
+  for (let i = 4; i >= 1; i--) {
+    node = { id: `deep-${i}`, title: `Deep Node ${i}`, children: [node] };
+  }
+  return [node];
+})();
+
+const largeTree = (() => {
+  const tree: any[] = [];
+  for (let i = 1; i <= 10; i++) {
+    const children: any[] = [];
+    for (let j = 1; j <= 10; j++) {
+      children.push({ id: `parent-${i}-child-${j}`, title: `Parent ${i} Child ${j}` });
+    }
+    tree.push({ id: `parent-${i}`, title: `Parent ${i}`, children });
+  }
+  return tree;
+})();
+
+const multiMatchTree = [
+  {
+    id: "m1",
+    title: "Apple",
+    children: [
+      { id: "m1-1", title: "Apple Pie" },
+      { id: "m1-2", title: "Banana" },
+      { id: "m1-3", title: "Apple Sauce" },
+    ],
+  },
+  {
+    id: "m2",
+    title: "Banana",
+    children: [
+      { id: "m2-1", title: "Banana Bread" },
+      { id: "m2-2", title: "Apple Juice" },
+    ],
+  },
+];
+
 describe("tree utilities", () => {
   describe("toFlatTree", () => {
     test("should convert tree structure to flat array", () => {
@@ -142,6 +182,43 @@ describe("tree utilities", () => {
       expect(result[0].nodes).toHaveLength(1);
       expect(result[0].nodes?.[0]?.id).toBe("b");
     });
+
+    test("should search deep nested tree without stack overflow", () => {
+      const result = fuzzySearchTree(deepTree, "Deep Node 5");
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe("deep-1");
+      expect(result[0].children).toHaveLength(1);
+      expect(result[0].children?.[0]?.id).toBe("deep-2");
+    });
+
+    test("should search large tree efficiently", () => {
+      const result = fuzzySearchTree(largeTree, "Parent 5 Child 3");
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe("parent-5");
+      expect(result[0].children).toHaveLength(1);
+      expect(result[0].children?.[0]?.id).toBe("parent-5-child-3");
+    });
+
+    test("should return multiple matching branches", () => {
+      const result = fuzzySearchTree(multiMatchTree, "Apple");
+      expect(result).toHaveLength(2);
+      expect(result[0].id).toBe("m1");
+      expect(result[1].id).toBe("m2");
+      expect(result[0].children).toHaveLength(2);
+      expect(result[1].children).toHaveLength(1);
+    });
+
+    test("should match root node directly", () => {
+      const result = fuzzySearchTree(multiMatchTree, "Apple");
+      expect(result[0].title).toBe("Apple");
+      expect(result[0].children?.[0]?.title).toBe("Apple Pie");
+    });
+
+    test("should not modify original tree", () => {
+      const original = JSON.stringify(nodeList);
+      fuzzySearchTree(nodeList, "3-2");
+      expect(JSON.stringify(nodeList)).toBe(original);
+    });
   });
 
   describe("deleteTreeNode", () => {
@@ -242,6 +319,60 @@ describe("tree utilities", () => {
     test("should search in nested children", () => {
       const result = searchTree(nodeList, "Node 3-3-1");
       expect(result).toHaveLength(1);
+    });
+
+    test("should search deep nested tree without stack overflow", () => {
+      const result = searchTree(deepTree, "Deep Node 5");
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe("deep-5");
+    });
+
+    test("should search large tree efficiently", () => {
+      const result = searchTree(largeTree, "Parent 5 Child 3");
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe("parent-5-child-3");
+    });
+
+    test("should return multiple matching nodes", () => {
+      const result = searchTree(multiMatchTree, "Apple");
+      expect(result).toHaveLength(4);
+      expect(result[0].id).toBe("m1");
+      expect(result[1].id).toBe("m1-1");
+      expect(result[2].id).toBe("m1-3");
+      expect(result[3].id).toBe("m2-2");
+    });
+
+    test("should build correct fullPath for deep nodes", () => {
+      const result = searchTree(deepTree, "Deep Node 5", { buildFullPath: true });
+      expect(result).toHaveLength(1);
+      expect(result[0].fullPath).toBe("Deep Node 1/Deep Node 2/Deep Node 3/Deep Node 4/Deep Node 5");
+    });
+
+    test("should handle case where buildFullPath is disabled", () => {
+      const result = searchTree(nodeList, "3-3-1", { buildFullPath: false });
+      expect(result).toHaveLength(1);
+      expect(result[0].fullPath).toBeUndefined();
+    });
+
+    test("should not modify original tree", () => {
+      const original = JSON.stringify(nodeList);
+      searchTree(nodeList, "3-2");
+      expect(JSON.stringify(nodeList)).toBe(original);
+    });
+
+    test("should search with multiple search keys", () => {
+      const tree = [
+        {
+          id: "1",
+          name: "John",
+          email: "john@example.com",
+          children: [
+            { id: "1-1", name: "Jane", email: "jane@example.com" },
+          ],
+        },
+      ];
+      const result = searchTree(tree, "example", { searchKeys: ["name", "email"] });
+      expect(result).toHaveLength(2);
     });
   });
 });

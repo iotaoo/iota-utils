@@ -24,7 +24,7 @@ export const searchTree = <T extends TreeNode>(
   const searchKeys =
     options.searchKeys && options.searchKeys.length > 0 ?
       options.searchKeys
-    : [nameKey, "pinyin", "pinyinsearch"];
+    : [nameKey, "title", "label", "pinyin", "pinyinsearch"];
 
   const filtered: (T & { fullPath?: string })[] = [];
 
@@ -36,7 +36,13 @@ export const searchTree = <T extends TreeNode>(
     return String(value);
   };
 
-  const getName = (node: any) => getText(node, nameKey);
+  const getName = (node: any) => {
+    for (const key of searchKeys) {
+      const value = getText(node, key);
+      if (value) return value;
+    }
+    return "";
+  };
 
   const isMatch = (node: any) => {
     for (const key of searchKeys) {
@@ -47,26 +53,33 @@ export const searchTree = <T extends TreeNode>(
     return false;
   };
 
-  const search = (items: T[], currentPath: string) => {
-    items.forEach((node: any) => {
-      const nodeName = getName(node);
-      const fullPath =
-        buildFullPath && nodeName ?
-          currentPath ? `${currentPath}/${nodeName}`
-          : nodeName
-        : undefined;
+  const stack: Array<{ node: T; currentPath: string }> = [];
 
-      if (isMatch(node)) {
-        filtered.push({ ...node, fullPath });
+  for (let i = (nodes || []).length - 1; i >= 0; i--) {
+    stack.push({ node: nodes[i], currentPath: "" });
+  }
+
+  while (stack.length > 0) {
+    const { node, currentPath } = stack.pop()!;
+
+    const nodeName = getName(node);
+    const fullPath =
+      buildFullPath && nodeName ?
+        currentPath ? `${currentPath}/${nodeName}`
+        : nodeName
+      : undefined;
+
+    if (isMatch(node)) {
+      filtered.push({ ...node, fullPath });
+    }
+
+    const children = node ? (node as any)[childrenKey] : null;
+    if (children && Array.isArray(children) && children.length > 0) {
+      for (let i = children.length - 1; i >= 0; i--) {
+        stack.push({ node: children[i] as T, currentPath: fullPath || currentPath });
       }
+    }
+  }
 
-      const children = node ? node[childrenKey] : null;
-      if (children && Array.isArray(children) && children.length > 0) {
-        search(children as T[], fullPath || currentPath);
-      }
-    });
-  };
-
-  search(nodes || [], "");
   return filtered;
 };
