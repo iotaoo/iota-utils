@@ -4,12 +4,18 @@
  * @return string
  */
 export const generateString = (length: number = 8): string => {
+  if (!Number.isInteger(length) || length <= 0) {
+    throw new RangeError("length must be a positive integer");
+  }
+
   const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  const randomChar = () => characters.charAt(Math.floor(Math.random() * characters.length));
+  const randomValues = new Uint32Array(length);
+  crypto.getRandomValues(randomValues);
 
-  const timestamp = Date.now().toString(36); // Use timestamp for uniqueness
-  let result = timestamp + Array.from({ length: length - timestamp.length }, randomChar).join("");
+  let result = String.fromCharCode(65 + (randomValues[0] % 26));
+  for (let index = 1; index < length; index++) {
+    result += characters[randomValues[index] % characters.length];
+  }
 
-  return result.charAt(0).toUpperCase() + result.slice(1); // Ensure it starts with a letter
+  return result;
 };
-

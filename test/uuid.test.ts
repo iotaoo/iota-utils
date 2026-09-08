@@ -59,6 +59,11 @@ describe("uuid utilities - generateString", () => {
     expect(str[0]).toMatch(/[A-Z]/);
   });
 
+  test("should reject non-positive or fractional lengths", () => {
+    expect(() => generateString(0)).toThrow("length");
+    expect(() => generateString(1.5)).toThrow("length");
+  });
+
   test("should handle large length", () => {
     const str = generateString(1000);
     expect(str.length).toBe(1000);
