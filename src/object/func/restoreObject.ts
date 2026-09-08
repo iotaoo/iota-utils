@@ -27,7 +27,8 @@
  * // }
  */
 export const restoreObject = (flatObj: Record<string, unknown>): Record<string, unknown> => {
-  const result: Record<string, unknown> = {};
+  const result: Record<string, unknown> = Object.create(null);
+  const blockedKeys = new Set(["__proto__", "prototype", "constructor"]);
 
   Object.entries(flatObj).forEach(([path, value]) => {
     // 跳过空路径
@@ -40,10 +41,14 @@ export const restoreObject = (flatObj: Record<string, unknown>): Record<string, 
     // 遍历路径中的每个键，除了最后一个
     for (let i = 0; i < keys.length - 1; i++) {
       const key = keys[i];
+
+      if (blockedKeys.has(key)) {
+        throw new Error(`非法路径键：'${key}'`);
+      }
       
       // 如果当前键不存在，创建一个新对象
-      if (!(key in current)) {
-        current[key] = {};
+      if (!Object.prototype.hasOwnProperty.call(current, key)) {
+        current[key] = Object.create(null);
       }
 
       // 如果当前值不是对象，说明路径冲突
@@ -57,6 +62,9 @@ export const restoreObject = (flatObj: Record<string, unknown>): Record<string, 
 
     // 设置最终值
     const lastKey = keys[keys.length - 1];
+    if (blockedKeys.has(lastKey)) {
+      throw new Error(`非法路径键：'${lastKey}'`);
+    }
     current[lastKey] = value;
   });
 

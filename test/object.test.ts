@@ -33,6 +33,12 @@ describe("object utilities - flattenObject", () => {
 });
 
 describe("object utilities - restoreObject", () => {
+  test("should reject prototype pollution paths", () => {
+    expect(() => restoreObject({ "__proto__.polluted": true })).toThrow("非法路径键");
+    expect(() => restoreObject({ "constructor.prototype.polluted": true })).toThrow("非法路径键");
+    expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+  });
+
   test("should restore flattened object", () => {
     const flatObj = { name: "zs", age: 12, "like.fruit": "apple", "like.test.blob": true };
     const result = restoreObject(flatObj);
