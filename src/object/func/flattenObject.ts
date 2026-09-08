@@ -23,7 +23,7 @@
  * // }
  */
 export const flattenObject = (obj: Record<string, any>): Record<string, unknown> => {
-  const result: Record<string, unknown> = {};
+  const result: Record<string, unknown> = Object.create(null);
 
   function flatten(current: unknown, prefix: string = ''): void {
     // 如果是 null 或 undefined，直接返回

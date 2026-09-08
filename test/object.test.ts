@@ -10,6 +10,14 @@ import {
 } from "../src/object";
 
 describe("object utilities - flattenObject", () => {
+  test("should keep prototype keys as data without polluting the result", () => {
+    const input = JSON.parse('{"__proto__":{"polluted":true}}');
+    const result = flattenObject(input);
+
+    expect(Object.prototype.hasOwnProperty.call(result, "__proto__")).toBe(true);
+    expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+  });
+
   test("should flatten nested object", () => {
     const obj = { name: "zs", age: 12, like: { fruit: "apple", test: { blob: true } } };
     const result = flattenObject(obj);
