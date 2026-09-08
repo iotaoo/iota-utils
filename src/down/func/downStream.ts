@@ -19,7 +19,7 @@ export const downStream = (path: string, defaultName?: string, token?: string, p
   if (token) xhr.setRequestHeader("Authorization", token);
   xhr.onload = function () {
     if (xhr.status === 200 || xhr.status === 304) {
-      let filename;
+      let filename = defaultName || "download";
       if (defaultName) {
         filename = defaultName;
       } else {

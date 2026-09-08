@@ -20,6 +20,13 @@ describe("down utilities - downFile", () => {
     expect(link.style.display).toBe("none");
   });
 
+  test("should normalize path separators and control characters in names", () => {
+    downFile("content", "../private\nfile.txt");
+
+    const link = document.querySelector("a") as HTMLAnchorElement;
+    expect(link.download).toBe(".._private_file.txt");
+  });
+
   test("should create download link for ArrayBuffer content", () => {
     const buffer = new ArrayBuffer(8);
     downFile(buffer, "test.bin");

@@ -5,6 +5,13 @@
  * @param mimeType type josn
  * @return new tree data  纯函数
  */
+const normalizeDownloadName = (name: string | undefined): string => {
+  const normalized = (name || "download")
+    .replace(/[\\/\u0000-\u001f\u007f]/g, "_")
+    .trim();
+  return normalized || "download";
+};
+
 export const downFile = (stream: string | ArrayBuffer, name: string, mimeType: string = "text/plain;charset=utf-8") => {
   // 创建 Blob 对象
   let blob: Blob;
@@ -17,7 +24,7 @@ export const downFile = (stream: string | ArrayBuffer, name: string, mimeType: s
   // 创建下载链接并触发下载
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = name;
+  a.download = normalizeDownloadName(name);
   a.style.display = "none";
   document.body.appendChild(a);
   a.click();
