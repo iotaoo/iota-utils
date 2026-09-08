@@ -240,7 +240,15 @@ describe("tree utilities", () => {
     });
   });
 
-  describe("deepClone", () => {
+    describe("deepClone", () => {
+    test("should preserve prototype keys as own data properties", () => {
+      const source = JSON.parse('{"__proto__":{"polluted":true}}');
+      const clone = deepClone(source);
+
+      expect(Object.prototype.hasOwnProperty.call(clone, "__proto__")).toBe(true);
+      expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+    });
+
     test("should deep clone tree structure", () => {
       const cloned = deepClone(nodeList);
       expect(cloned).toEqual(nodeList);

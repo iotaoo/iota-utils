@@ -83,28 +83,52 @@ export const deepClone = <T>(value: T): T => {
       ];
 
       for (const key of keys) {
+        if (key === "length" && Array.isArray(target)) {
+          target.length = source.length;
+          continue;
+        }
         const sourceVal = source[key];
 
         if (sourceVal === null || typeof sourceVal !== 'object') {
           // 基础类型直接赋值
-          target[key] = sourceVal;
+          Object.defineProperty(target, key, {
+            configurable: true,
+            enumerable: Object.prototype.propertyIsEnumerable.call(source, key),
+            writable: true,
+            value: sourceVal,
+          });
         } else {
           // 检查是否已经克隆过
           if (cloneMap.has(sourceVal)) {
-            target[key] = cloneMap.get(sourceVal);
+            Object.defineProperty(target, key, {
+              configurable: true,
+              enumerable: Object.prototype.propertyIsEnumerable.call(source, key),
+              writable: true,
+              value: cloneMap.get(sourceVal),
+            });
             continue;
           }
 
           // 检查特殊对象类型
           const specialVal = cloneSpecialObject(sourceVal);
           if (specialVal !== null) {
-            target[key] = specialVal;
+            Object.defineProperty(target, key, {
+              configurable: true,
+              enumerable: Object.prototype.propertyIsEnumerable.call(source, key),
+              writable: true,
+              value: specialVal,
+            });
             continue;
           }
 
           // 创建新的嵌套对象或数组
           const newTarget = Array.isArray(sourceVal) ? [] : {};
-          target[key] = newTarget;
+          Object.defineProperty(target, key, {
+            configurable: true,
+            enumerable: Object.prototype.propertyIsEnumerable.call(source, key),
+            writable: true,
+            value: newTarget,
+          });
           cloneMap.set(sourceVal, newTarget);
 
           // 将嵌套对象添加到栈中等待处理
