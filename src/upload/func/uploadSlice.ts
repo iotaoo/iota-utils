@@ -57,14 +57,33 @@ export async function uploadSlice(
   onProgress?: (progress: number) => void,
   config?: UploadConfig,
 ) {
+  if (!Number.isInteger(sliceSize) || sliceSize <= 0) {
+    throw new RangeError("sliceSize must be a positive integer");
+  }
+
   const totalSlices = Math.ceil(file.size / sliceSize); // 总片数
   const fileId = file.name + "-" + file.size; // 文件唯一标识
-  let failedSlices: number[] = []; // 存储失败的切片
-  const localStorageKey = `uploaded-slices-${fileId}`; // 本地存储 key
+  const localStorageKey = `uploaded-slices-v2-${encodeURIComponent(
+    `${file.name}-${file.size}-${file.lastModified}-${file.type}`,
+  )}`;
+  const failedSlices: number[] = []; // 存储失败的切片
 
   // 加载已上传的切片
-  const savedSlices = localStorage.getItem(localStorageKey);
-  const uploadedSlices = new Set<number>(savedSlices ? JSON.parse(savedSlices) : []);
+  let savedSlices: unknown = [];
+  try {
+    const serialized = localStorage.getItem(localStorageKey);
+    savedSlices = serialized ? JSON.parse(serialized) : [];
+  } catch {
+    savedSlices = [];
+  }
+
+  const uploadedSlices = new Set<number>(
+    Array.isArray(savedSlices)
+      ? savedSlices.filter(
+          (index): index is number => Number.isInteger(index) && index >= 0 && index < totalSlices,
+        )
+      : [],
+  );
 
   // 上传每个切片
   for (let index = 0; index < totalSlices; index++) {
@@ -99,14 +118,22 @@ export async function uploadSlice(
   }
 
   // 将已上传的切片记录到本地存储
-  localStorage.setItem(localStorageKey, JSON.stringify(Array.from(uploadedSlices)));
+  try {
+    localStorage.setItem(localStorageKey, JSON.stringify(Array.from(uploadedSlices)));
+  } catch {
+    // Upload result remains usable when storage is unavailable or full.
+  }
 
   // 返回上传结果
   if (failedSlices.length > 0) {
     return { finish: false, uploadedSlices: Array.from(uploadedSlices), failedSlices };
   } else {
     // 清除本地存储中的已上传切片数据
-    localStorage.removeItem(localStorageKey);
+    try {
+      localStorage.removeItem(localStorageKey);
+    } catch {
+      // Ignore storage cleanup failures after a successful upload.
+    }
     return { finish: true, uploadedSlices: Array.from(uploadedSlices), failedSlices };
   }
 }

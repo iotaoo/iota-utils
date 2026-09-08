@@ -10,6 +10,13 @@ describe("upload utilities - uploadSlice", () => {
     expect(typeof uploadSlice).toBe("function");
   });
 
+  test("should reject a non-positive or fractional slice size", async () => {
+    const file = { name: "test.txt", size: 10 } as File;
+
+    await expect(uploadSlice(file, 0, "/api/upload")).rejects.toThrow("sliceSize");
+    await expect(uploadSlice(file, 1.5, "/api/upload")).rejects.toThrow("sliceSize");
+  });
+
   test("should handle file smaller than sliceSize (single slice)", async () => {
     const mockFile = new File(["test content"], "test.txt", { type: "text/plain" });
     const mockXHROpen = jest.fn();
