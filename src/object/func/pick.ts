@@ -13,7 +13,7 @@ export const pick = <T extends Record<string, any>>(
   obj: T,
   keys: string[]
 ): Partial<T> => {
-  const result = {} as Partial<T>;
+  const result = Object.create(null) as Partial<T>;
   keys.forEach((key) => {
     if (key in obj) {
       result[key as keyof T] = obj[key as keyof T];

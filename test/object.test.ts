@@ -71,6 +71,14 @@ describe("object utilities - restoreObject", () => {
 });
 
 describe("object utilities - pick", () => {
+  test("should safely pick prototype property names", () => {
+    const source = JSON.parse('{"__proto__":{"polluted":true}}');
+    const result = pick(source, ["__proto__"]);
+
+    expect(Object.prototype.hasOwnProperty.call(result, "__proto__")).toBe(true);
+    expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+  });
+
   test("should pick specified keys", () => {
     const obj = { name: "zs", age: 12, gender: "male", address: "beijing" };
     expect(pick(obj, ["name", "age"])).toEqual({ name: "zs", age: 12 });
