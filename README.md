@@ -2,6 +2,8 @@
 
 ⚠️该项目为个人日常中使用的工具函数库，使用需谨慎，函数不定期进行修改、该工具库使用 JavaScript/TypeScript构建，使用请谨慎或注意更新日志。
 
+[GitHub Repository](https://github.com/iotaoo/iota-utils) · [npm Package](https://www.npmjs.com/package/iota-utools) · [Issues](https://github.com/iotaoo/iota-utils/issues)
+
 ## 核心特性
 
 - 🚀 **高性能**：优化的算法和数据结构
@@ -23,7 +25,7 @@ pnpm add iota-utools
 ## 快速开始
 
 ```typescript
-import { getTypeof, setLocalStorage, catchError } from "iota-utils";
+import { getTypeof, setLocalStorage, catchError } from "iota-utools";
 
 // 类型判断
 console.log(getTypeof([])); // 'array'
@@ -39,19 +41,19 @@ const [err, data] = await catchError(async () => {
 
 ## 功能模块
 
-| 模块                                    | 说明         | 函数数量 |
-| --------------------------------------- | ------------ | -------- |
-| [array](#-数组处理-array-utilities)     | 数组操作工具 | 9        |
-| [date](#-日期处理-date-utilities)       | 日期日历生成 | 1        |
-| [down](#-文件下载-down-utilities)       | 文件下载     | 2        |
-| [object](#-对象处理-object-utilities)   | 对象操作     | 7        |
-| [storage](#-存储操作-storage-utilities) | 本地存储     | 7        |
-| [string](#-字符串处理-string-utilities) | 字符串格式化 | 4        |
-| [tree](#-树形结构-tree-utilities)       | 树结构操作   | 8        |
-| [upload](#-文件上传-upload-utilities)   | 大文件上传   | 1        |
-| [utools](#-通用工具-utools)             | 防抖节流等   | 7        |
-| [uuid](#-uuid生成-uuid-utilities)       | ID生成       | 2        |
-| [watermark](#-水印工具-watermark)       | 页面水印     | 1        |
+| 模块                                    | 说明 |
+| --------------------------------------- | ---- |
+| [array](#-数组处理-array-utilities)     | 数组分块、查找、去重、分组、排序和差异比较 |
+| [date](#-日期处理-date-utilities)       | 生成月历数据 |
+| [down](#-文件下载-down-utilities)       | Blob 文件下载和远程流下载 |
+| [object](#-对象处理-object-utilities)   | 扁平化、选取、合并和安全读取对象 |
+| [storage](#-存储操作-storage-utilities) | localStorage、sessionStorage 和变更监听 |
+| [string](#-字符串处理-string-utilities) | 模板和 URL 参数处理 |
+| [tree](#-树形结构-tree-utilities)       | 树与扁平结构转换、搜索、查找和删除 |
+| [upload](#-文件上传-upload-utilities)   | 文件切片上传和断点续传 |
+| [utools](#-通用工具-utools)             | 类型判断、异步、剪贴板、防抖和节流 |
+| [uuid](#-uuid生成-uuid-utilities)       | UUID 和随机字符串生成 |
+| [watermark](#-水印工具-watermark)       | Canvas 页面水印 |
 
 ---
 
@@ -68,7 +70,7 @@ import {
   isNumber,
   isObject,
   isFunction,
-} from "iota-utils";
+} from "iota-utools";
 
 // 获取精确类型名称
 getTypeof([]); // 'array'
@@ -104,7 +106,7 @@ import {
   removeSessionStorageKey,
   clearSessionStorage,
   monitorStorage,
-} from "iota-utils";
+} from "iota-utools";
 
 // LocalStorage 操作
 setLocalStorage("user", { id: 1, name: "John" }); // 存储数据（自动序列化对象）
@@ -131,6 +133,8 @@ window.addEventListener("session", (e) => {
 cleanup(); // 停止监听
 ```
 
+`monitorStorage` 只监听当前页面中对 `localStorage`/`sessionStorage` 方法的调用，并通过 `window` 派发名为 `local` 或 `session` 的自定义事件；它不是跨标签页的原生 `storage` 事件监听器。`type` 可选 `"local"`、`"session"` 或 `"both"`，默认是 `"local"`；`emitUnchanged` 默认是 `false`，`onError` 用于处理事件派发异常。
+
 ---
 
 ## 📁 文件下载 (Down Utilities)
@@ -138,7 +142,7 @@ cleanup(); // 停止监听
 文件下载的便捷解决方案。
 
 ```typescript
-import { downFile, downStream } from "iota-utils";
+import { downFile, downStream } from "iota-utools";
 
 // 下载文本文件
 downFile("Hello, World!", "greeting.txt");
@@ -149,6 +153,8 @@ downFile(JSON.stringify({ name: "test" }), "data.json", "application/json");
 // 远程文件流下载
 downStream("https://api.example.com/file.pdf", "document.pdf", token, { id: 123 });
 ```
+
+`downStream(path, defaultName?, token?, params?)` 通过 `GET` 请求下载 Blob。`params` 会编码为查询参数，`token` 会放入 `Authorization` 请求头；未传 `defaultName` 时会尝试读取响应的 `Content-Disposition`，仍无法取得文件名时使用 `download`。这两个方法都必须在浏览器环境中调用。
 
 ---
 
@@ -165,9 +171,9 @@ import {
   filterByKeys,
   groupBy,
   sortBy,
-  arrToMap,
+  toMap,
   diffArray,
-} from "iota-utils";
+} from "iota-utools";
 
 const users = [
   { id: 1, name: "John", department: "IT" },
@@ -178,6 +184,7 @@ const users = [
 // 数组分块 - 将数组按指定大小分割成多个子数组
 arrChunk([1, 2, 3, 4, 5], 2); // [[1, 2], [3, 4], [5]]
 arrChunk([1, 2, 3], 2, { fillRemaining: true, fillValue: 0 }); // [[1, 2], [3, 0]]
+// fillRemaining 为 true 且提供 fillValue 时，最后一组才会补齐；size 必须是正数
 
 // 去重 - 根据指定键去重，返回新数组
 uniqueBy(users, "id");
@@ -203,12 +210,16 @@ sortBy(users, "asc", "id");
 // [{ id: 1, name: "John" }, { id: 2, name: "Jane" }]
 
 // 转 Map - 将数组转为以指定键为 key 的 Map
-arrToMap(users, "id");
+toMap(users, "id");
 // Map { 1 => { id: 1, name: "John" }, 2 => { id: 2, name: "Jane" } }
 
-// 差集 - 返回在第一个数组中但不在第二个数组中的元素
+// 差异 - 默认返回 key 值，full: true 时返回完整对象
 diffArray(users, [{ id: 1, name: "John" }]);
-// [{ id: 2, name: "Jane", department: "HR" }, { id: 1, name: "John", department: "IT" }]
+// { added: [], deleted: [2] }
+diffArray(users, [{ id: 1 }], { full: true });
+// { added: [], deleted: [{ id: 2, name: "Jane", department: "HR" }] }
+
+// 兼容别名：arraySlice 等同于 arrChunk；uniqBy 和 uniqueArrayByProperty 等同于 uniqueBy
 ```
 
 ---
@@ -226,7 +237,7 @@ import {
   merge,
   getNestedValue,
   isEmpty,
-} from "iota-utils";
+} from "iota-utools";
 
 // 深度扁平化 - 将嵌套对象转为点分隔的单层对象
 flattenObject({ user: { name: "John", address: { city: "NYC" } } });
@@ -262,6 +273,9 @@ isEmpty(null); // 返回: true
 isEmpty(undefined); // 返回: true
 ```
 
+`restoreObject` 和 `merge` 会拒绝 `__proto__`、`prototype`、`constructor` 这些危险路径/键；这类输入应在调用方转换为普通业务字段后再处理。
+`unflattenObject` 是 `restoreObject` 的弃用兼容别名。
+
 ---
 
 ## 🧵 字符串处理 (String Utilities)
@@ -269,10 +283,11 @@ isEmpty(undefined); // 返回: true
 字符串格式化和模板处理。
 
 ```typescript
-import { formatStr, templateReplace, decodeParams, encodeParams } from "iota-utils";
+import { formatStr, templateReplace, decodeParams, encodeParams } from "iota-utools";
 
 // 字符串替换
 formatStr("Hello %u", "World"); // "Hello World"
+// formatStr 只替换第一个 %u 占位符
 
 // 模板替换
 templateReplace("Hello ((name)), age is ((age))", { name: "John", age: 30 });
@@ -285,6 +300,7 @@ decodeParams("name=John&age=30");
 // 对象转 URL 参数
 encodeParams({ name: "John", age: 30 });
 // "?name=John&age=30"
+// 数组会按 URLSearchParams 的默认规则编码，例如 { names: ["a", "b"] } -> "?names=a%2Cb"
 ```
 
 ---
@@ -302,7 +318,7 @@ import {
   findTreeNode,
   fuzzySearchTree,
   searchTree,
-} from "iota-utils";
+} from "iota-utools";
 
 const tree = [
   {
@@ -321,10 +337,10 @@ toFlatTree(tree);
 
 // 扁平转树 - 将一维数组还原为树形结构
 const flatList = [
-  { id: "1", pid: null, title: "Root" },
-  { id: "1-1", pid: "1", title: "Child" },
+  { id: "1", parentId: null, title: "Root" },
+  { id: "1-1", parentId: "1", title: "Child" },
 ];
-toTreeFlat(flatList, null); // 第二个参数为根节点 pid
+toTreeFlat(flatList, null); // 第二个参数为根节点 parentId
 
 // 深拷贝 - 递归深拷贝对象或数组
 deepClone(tree); // 返回与原对象完全独立的新对象
@@ -348,6 +364,8 @@ searchTree(tree, "Child", { nameKey: "title" });
 // 返回: [{ id: "1-1", title: "Child 1", fullPath: "Root/Child 1" }, { id: "1-2", title: "Child 2", fullPath: "Root/Child 2" }]
 ```
 
+`fuzzySearchTree` 默认读取 `title` 和 `children`，可通过 `{ labelKey, childrenKey }` 指定字段；`searchTree` 默认读取 `name`、`title`、`label`、`pinyin` 和 `pinyinsearch`，可通过 `{ nameKey, childrenKey, searchKeys, buildFullPath }` 配置。`findTreeNode` 和 `deleteTreeNode` 默认使用 `id`，也可传入第三个参数指定键名。
+
 ### 🔍 搜索函数差异对比
 
 | 函数              | 返回类型                                 | 保留层级 | 适用场景                                   |
@@ -367,7 +385,7 @@ searchTree(tree, "Child", { nameKey: "title" });
 Go 风格的错误处理。
 
 ```typescript
-import { catchError, wrapCatch } from "iota-utils";
+import { catchError, wrapCatch } from "iota-utools";
 
 // 直接错误捕获
 const [err, data] = await catchError(async () => {
@@ -386,6 +404,8 @@ const safeFetch = wrapCatch(fetch);
 const [err2, result] = await safeFetch("/api/data");
 ```
 
+同步函数和异步函数都可以传给 `catchError`/`wrapCatch`。返回值统一为 `[error, data]`：成功时 `error` 为 `null`，失败时 `data` 为 `undefined`；非 `Error` 的拒绝值会被转换为 `Error`。
+
 ---
 
 ## ⬆️ 文件上传 (Upload Utilities)
@@ -393,7 +413,7 @@ const [err2, result] = await safeFetch("/api/data");
 大文件切片上传。
 
 ```typescript
-import { uploadSlice } from "iota-utils";
+import { uploadSlice } from "iota-utools";
 
 const file = document.querySelector('input[type="file"]').files[0];
 
@@ -412,6 +432,8 @@ if (result.finish) {
 }
 ```
 
+`uploadSlice` 只能在浏览器环境中使用，参数依次为 `File`、正整数分片大小、上传地址、整体进度回调和可选配置。接口需要接收 `file`、`fileId`、`index`、`totalSlices` 四个表单字段；HTTP 状态不是 `200` 的切片会视为失败，并在下一次调用时尝试续传。
+
 ---
 
 ## 🛠️ 通用工具 (Utools)
@@ -419,7 +441,7 @@ if (result.finish) {
 常用工具函数。
 
 ```typescript
-import { debounce, throttle, copyText, sleep } from "iota-utils";
+import { debounce, throttle, copyText, sleep } from "iota-utools";
 
 // 防抖
 const debouncedSearch = debounce((query: string) => {
@@ -439,6 +461,10 @@ await sleep(1000);
 console.log("1 second later...");
 ```
 
+`debounce` 和 `throttle` 会保留调用时的 `this` 和参数。`copyText` 优先使用 Clipboard API，不可用时默认尝试 `execCommand`，可传 `{ fallbackToExecCommand: false }` 禁用后备方案；`sleep.sync(ms)` 是同步阻塞式兼容 API，优先使用异步 `sleep(ms)`。
+
+类型工具还导出了 `DataType`、`isMap`、`isSet`、`isSymbol`、`isDate`、`isRegExp`、`isPromise`、`isNull`、`isUndefined`、`isBigInt`、`isPrimitive`、`isPlainObject` 和 `getTypeInfo`。
+
 ---
 
 ## 🆔 UUID 生成 (UUID Utilities)
@@ -446,7 +472,7 @@ console.log("1 second later...");
 唯一标识符生成。
 
 ```typescript
-import { generateUUID, generateString } from "iota-utils";
+import { generateUUID, generateString } from "iota-utools";
 
 // 标准 UUID v4
 generateUUID();
@@ -461,6 +487,8 @@ generateString(); // 默认 8 位: "Ak7x9Pq2"
 generateString(16); // 自定义长度: "Bw3mK9nX5vY2pQ8r"
 ```
 
+`generateUUID` 支持 `x`/`y` 模板占位符并使用 Web Crypto；`generateString(length)` 要求 `length` 为正整数，首字符始终为大写字母，其余字符为大写字母或数字。
+
 ---
 
 ## 📅 日期处理 (Date Utilities)
@@ -468,7 +496,7 @@ generateString(16); // 自定义长度: "Bw3mK9nX5vY2pQ8r"
 日历生成工具。
 
 ```typescript
-import { generateCalendar } from "iota-utils";
+import { generateCalendar } from "iota-utools";
 
 interface CalendarDay {
   date: Date;
@@ -491,6 +519,8 @@ calendar.forEach((day) => {
 });
 ```
 
+`month` 的范围为 1-12。返回结果包含当前月以及用于补齐完整周的前后月份日期；通过 `meta.type` 区分 `prev`、`current` 和 `next`。
+
 ---
 
 ## 🎨 水印工具 (Watermark)
@@ -498,7 +528,7 @@ calendar.forEach((day) => {
 页面水印解决方案。
 
 ```typescript
-import { watermark } from "iota-utils";
+import { watermark } from "iota-utools";
 
 // 设置全屏水印
 watermark.set("机密文件");
@@ -517,7 +547,10 @@ watermark.set("内部文档", containerElement);
 
 // 清除水印
 watermark.clear();
+watermark.destroy(); // 与 clear 等效
 ```
+
+传入 `containerElement` 时，水印会以绝对定位挂载到该容器；不传容器时使用固定定位覆盖视口。重复调用 `set` 会先清除旧水印，`setOptions` 只更新传入的配置项。
 
 ---
 
