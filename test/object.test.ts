@@ -97,6 +97,12 @@ describe("object utilities - omit", () => {
 });
 
 describe("object utilities - merge", () => {
+  test("should reject prototype pollution keys", () => {
+    expect(() => merge(JSON.parse('{"__proto__":{"polluted":true}}'))).toThrow("非法对象键");
+    expect(() => merge(JSON.parse('{"constructor":{"prototype":{"polluted":true}}}'))).toThrow("非法对象键");
+    expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+  });
+
   test("should merge two objects", () => {
     const obj1 = { a: { x: 1 }, b: 2 };
     const obj2 = { a: { y: 2 }, c: 3 };

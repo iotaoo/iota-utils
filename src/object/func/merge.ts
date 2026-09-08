@@ -10,14 +10,18 @@
  * // 返回: { a: { x: 1, y: 2 }, b: 2, c: 3 }
  */
 export const merge = <T extends Record<string, any>>(
-  ...objs: T[]
+  ...objs: Array<T | null | undefined>
 ): Record<string, any> => {
-  const result: Record<string, any> = {};
+  const result: Record<string, any> = Object.create(null);
+  const blockedKeys = new Set(["__proto__", "prototype", "constructor"]);
 
   objs.forEach(obj => {
     if (!obj) return;
 
     Object.entries(obj).forEach(([key, value]) => {
+      if (blockedKeys.has(key)) {
+        throw new Error(`非法对象键：'${key}'`);
+      }
       if (result[key] && typeof result[key] === 'object' && !Array.isArray(result[key]) &&
           typeof value === 'object' && !Array.isArray(value)) {
         result[key] = merge(result[key], value);
