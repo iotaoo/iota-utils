@@ -1,6 +1,6 @@
 {
   "name": "iota-utools",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "TypeScript utility functions for arrays, objects, trees, browser storage, uploads, downloads, and more.",
   "repository": {
     "type": "git",
