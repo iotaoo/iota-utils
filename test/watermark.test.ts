@@ -40,6 +40,19 @@ describe("watermark utilities - watermark singleton", () => {
   });
 
   describe("set", () => {
+    test("should not interpolate configuration into a CSS declaration block", () => {
+      watermark.setOptions({
+        fontFamily: 'Arial; background-image: url("https://attacker.invalid/")',
+        color: "red; position: fixed",
+      });
+      watermark.set("Test Watermark");
+
+      const watermarkEl = document.querySelector(".watermarkClass") as HTMLElement;
+      expect(watermarkEl).not.toBeNull();
+      expect(watermarkEl.style.position).toBe("fixed");
+      expect(watermarkEl.style.backgroundImage).not.toContain("attacker.invalid");
+    });
+
     test("should create watermark element in body", () => {
       watermark.set("Test Watermark");
 

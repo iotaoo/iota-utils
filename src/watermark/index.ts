@@ -94,15 +94,15 @@ class Watermark {
     const div = document.createElement("div");
     div.id = this.watermarkId;
     div.className = "watermarkClass";
-    div.style.cssText = `
-      pointer-events: none;
-      background: url(${canvas.toDataURL()}) left top repeat;
-      top: 3px;
-      left: 0;
-      z-index: ${zIndex};
-      width: 100%;
-      height: 100%;
-    `;
+    div.style.pointerEvents = "none";
+    div.style.backgroundImage = `url(${canvas.toDataURL()})`;
+    div.style.backgroundPosition = "left top";
+    div.style.backgroundRepeat = "repeat";
+    div.style.top = "3px";
+    div.style.left = "0";
+    div.style.zIndex = String(zIndex);
+    div.style.width = "100%";
+    div.style.height = "100%";
 
     // 挂载逻辑
     if (container) {
