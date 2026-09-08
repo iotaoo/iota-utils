@@ -5,8 +5,11 @@
  * @return {*} (context,...args):void
  */
 
-export function throttle<T extends (...args: any[]) => void>(func: T, limit: number): (...args: Parameters<T>) => void {
-  let lastFunc: NodeJS.Timeout;
+export function throttle<T extends (...args: any[]) => void>(
+  func: T,
+  limit: number,
+): (...args: Parameters<T>) => void {
+  let lastFunc: ReturnType<typeof setTimeout>;
   let lastRan: number;
 
   return function (this: ThisParameterType<T>, ...args: Parameters<T>) {
@@ -18,12 +21,15 @@ export function throttle<T extends (...args: any[]) => void>(func: T, limit: num
       lastRan = now;
     } else {
       clearTimeout(lastFunc);
-      lastFunc = setTimeout(() => {
-        if (now - lastRan >= limit) {
-          func.apply(context, args);
-          lastRan = now;
-        }
-      }, limit - (now - lastRan));
+      lastFunc = setTimeout(
+        () => {
+          if (now - lastRan >= limit) {
+            func.apply(context, args);
+            lastRan = now;
+          }
+        },
+        limit - (now - lastRan),
+      );
     }
   };
 }
