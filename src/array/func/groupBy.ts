@@ -7,7 +7,10 @@
 export function groupBy<T>(array: T[], key: keyof T) {
   return array.reduce((acc, item) => {
     const k = item[key] as unknown as string;
-    (acc[k] || (acc[k] = [])).push(item);
+    if (!Object.prototype.hasOwnProperty.call(acc, k)) {
+      acc[k] = [];
+    }
+    acc[k].push(item);
     return acc;
-  }, {} as Record<string, T[]>);
+  }, Object.create(null) as Record<string, T[]>);
 }

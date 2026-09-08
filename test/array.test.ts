@@ -12,6 +12,15 @@ import {
 } from "../src/array";
 
 describe("array utilities", () => {
+  test("groupBy should safely handle prototype property names", () => {
+    const values = [{ key: "__proto__" }, { key: "constructor" }];
+    const result = groupBy(values, "key");
+
+    expect(result["__proto__"]).toEqual([values[0]]);
+    expect(result.constructor).toEqual([values[1]]);
+    expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+  });
+
   test("arraySlice splits into chunks and preserves remainder", () => {
     expect(arraySlice([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
   });
