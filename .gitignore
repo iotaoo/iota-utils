@@ -11,6 +11,13 @@
 
 # production
 
+# vitepress docs
+/docs/.vitepress/dist/
+/docs/.vitepress/cache/
+
+# browser automation temp
+/.playwright-cli/
+
 # misc
 .DS_Store
 .env.local

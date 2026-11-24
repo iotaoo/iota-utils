@@ -19,6 +19,9 @@
     "test": "jest --coverage --verbose",
     "type-check": "tsc --noEmit --declaration false --sourceMap false",
     "start": "rollup -c rollup.config.dev.js --watch",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
     "release": "node scripts/publish.js"
   },
   "files": [
@@ -49,6 +52,7 @@
     "rollup-plugin-typescript2": "^0.37.0",
     "ts-jest": "^29.0.5",
     "tslib": "^2.5.0",
-    "typescript": "^5.0.2"
+    "typescript": "^5.0.2",
+    "vitepress": "^1.6.4"
   }
 }

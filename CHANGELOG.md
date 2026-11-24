@@ -12,6 +12,12 @@
 - 将本地服务器与热更新从默认构建中分离到 `rollup.config.dev.js`
 - 统一许可证为 MIT 并补充 LICENSE 文件
 
+### 文档
+
+- 新增 VitePress 文档站（`docs/`），包含首页、快速开始、运行时演示说明与 7 个模块 API 页面
+- 实现 `Playground` 组件：文档中的代码框可编辑、可运行，直接调用库的真实函数并展示结果
+- 新增 `docs:dev` / `docs:build` / `docs:preview` 脚本，并在 tsconfig 与 Vite 配置中加入 `@lib` 别名
+
 ## 0.1.16 - 2026-09-08
 
 ### 安全修复

@@ -15,6 +15,9 @@
     "noImplicitAny": false,
     /* 模块分析配置 */
     "baseUrl": ".",
+    "paths": {
+      "@lib/*": ["src/*"]
+    },
     "outDir": "./lib",
     "esModuleInterop": true,
     "moduleResolution": "node",
