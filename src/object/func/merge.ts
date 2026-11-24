@@ -9,8 +9,8 @@
  * merge(obj1, obj2);
  * // 返回: { a: { x: 1, y: 2 }, b: 2, c: 3 }
  */
-export const merge = <T extends Record<string, any>>(
-  ...objs: Array<T | null | undefined>
+export const merge = (
+  ...objs: Array<Record<string, any> | null | undefined>
 ): Record<string, any> => {
   const result: Record<string, any> = Object.create(null);
   const blockedKeys = new Set(["__proto__", "prototype", "constructor"]);

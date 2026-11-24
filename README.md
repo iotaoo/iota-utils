@@ -610,5 +610,4 @@ MIT License - 详见 [LICENSE](LICENSE) 文件
 欢迎提交 Issue 和 Pull Request！
 
 1. 所有测试通过：`npm test`
-2. 代码格式化：`npm run lint`
-3. 类型检查：`npm run type-check`
+2. 类型检查：`npm run type-check`

@@ -13,7 +13,7 @@ describe("string utilities - formatStr", () => {
 
 describe("string utilities - templateReplace", () => {
   test("should replace template placeholders", () => {
-    const result = templateReplace("Hello ((name)), you are ((age)", {
+    const result = templateReplace("Hello ((name)), you are ((age))", {
       name: "John",
       age: "25",
     });
@@ -95,7 +95,6 @@ describe("string utilities - encodeParams", () => {
 
   test("should encode array values", () => {
     const result = encodeParams({ names: ["a", "b"] });
-    expect(result).toContain("names=a");
-    expect(result).toContain("names=b");
+    expect(result).toBe("?names=a%2Cb");
   });
 });

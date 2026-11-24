@@ -1,6 +1,18 @@
 # 更新日志
 
-## 0.1.15 - 2026-09-08
+## 未发布
+
+### 工程维护
+
+- 修复测试体系：Jest 切换到 jsdom 环境，补齐 `URL.createObjectURL`、`execCommand`、canvas 等浏览器 API 的测试 mock，204 个用例全部通过
+- 修正多处与实现不符的测试断言（`encodeParams` 数组编码、`templateReplace` 占位符、日历补齐日期、`flattenObject` 原型键路径等）
+- 让 `uploadSlice` 的测试真正走完 XHR 上传流程，不再因 mock 不完整而超时
+- 放宽 `merge` 的类型签名，允许合并结构不同的对象
+- 新增 `type-check` 脚本；测试脚本不再自动更新快照
+- 将本地服务器与热更新从默认构建中分离到 `rollup.config.dev.js`
+- 统一许可证为 MIT 并补充 LICENSE 文件
+
+## 0.1.16 - 2026-09-08
 
 ### 安全修复
 

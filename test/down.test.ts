@@ -1,66 +1,66 @@
-import { describe, expect, test } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { downFile } from "../src/down";
 
 describe("down utilities - downFile", () => {
+  let clickedLinks: HTMLAnchorElement[];
+  let clickSpy: any;
+
   beforeEach(() => {
-    document.body.innerHTML = "";
+    clickedLinks = [];
+    clickSpy = jest.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clickedLinks.push(this);
+    });
   });
 
   afterEach(() => {
+    clickSpy.mockRestore();
     document.body.innerHTML = "";
   });
 
   test("should create download link for string content", () => {
-    const content = "Hello World";
-    downFile(content, "test.txt");
+    downFile("Hello World", "test.txt");
 
-    const link = document.querySelector("a") as HTMLAnchorElement;
-    expect(link).not.toBeNull();
-    expect(link.download).toBe("test.txt");
-    expect(link.style.display).toBe("none");
+    expect(clickedLinks).toHaveLength(1);
+    expect(clickedLinks[0].download).toBe("test.txt");
+    expect(clickedLinks[0].style.display).toBe("none");
   });
 
   test("should normalize path separators and control characters in names", () => {
     downFile("content", "../private\nfile.txt");
 
-    const link = document.querySelector("a") as HTMLAnchorElement;
-    expect(link.download).toBe(".._private_file.txt");
+    expect(clickedLinks[0].download).toBe(".._private_file.txt");
   });
 
   test("should create download link for ArrayBuffer content", () => {
-    const buffer = new ArrayBuffer(8);
-    downFile(buffer, "test.bin");
+    downFile(new ArrayBuffer(8), "test.bin");
 
-    const link = document.querySelector("a") as HTMLAnchorElement;
-    expect(link).not.toBeNull();
-    expect(link.download).toBe("test.bin");
+    expect(clickedLinks[0].download).toBe("test.bin");
   });
 
   test("should set correct href with blob URL", () => {
-    const content = "Test content";
-    downFile(content, "test.txt", "text/plain");
+    downFile("Test content", "test.txt", "text/plain");
 
-    const link = document.querySelector("a") as HTMLAnchorElement;
-    expect(link.href).toContain("blob:");
+    expect(clickedLinks[0].href).toContain("blob:");
   });
 
   test("should use custom mimeType", () => {
-    const content = '{"name":"test"}';
-    downFile(content, "test.json", "application/json");
+    downFile('{"name":"test"}', "test.json", "application/json");
 
-    const link = document.querySelector("a") as HTMLAnchorElement;
-    expect(link.href).toContain("blob:");
+    expect(clickedLinks[0].href).toContain("blob:");
   });
 
   test("should remove link after click", () => {
-    const content = "Test";
-    downFile(content, "test.txt");
+    let countDuringClick = -1;
+    clickSpy.mockImplementation(function (this: HTMLAnchorElement) {
+      clickedLinks.push(this);
+      countDuringClick = document.querySelectorAll("a").length;
+    });
 
-    expect(document.querySelectorAll("a").length).toBe(1);
+    downFile("Test", "test.txt");
 
-    const link = document.querySelector("a") as HTMLAnchorElement;
-    link.click();
-
+    expect(countDuringClick).toBe(1);
     expect(document.querySelectorAll("a").length).toBe(0);
   });
 });

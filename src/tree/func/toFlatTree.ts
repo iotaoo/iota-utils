@@ -5,22 +5,22 @@
  */
 import { TreeData } from "./models";
 
-export function toFlatTree(origin: TreeData[]) {
+export function toFlatTree(origin: TreeData[], parentId: number | string = "root") {
   const result: TreeData[] = [];
-  const stack: TreeData[] = [];
+  const stack: { node: TreeData; parentId: number | string }[] = [];
 
   for (let i = origin.length - 1; i >= 0; i--) {
-    stack.push(origin[i]);
+    stack.push({ node: origin[i], parentId });
   }
 
   while (stack.length > 0) {
-    const item = stack.pop()!;
+    const { node: item, parentId: currentParentId } = stack.pop()!;
     const { children, ...rest } = item;
-    result.push(rest);
+    result.push({ ...rest, parentId: currentParentId });
 
     if (Array.isArray(children) && children.length > 0) {
       for (let i = children.length - 1; i >= 0; i--) {
-        stack.push(children[i]);
+        stack.push({ node: children[i], parentId: item.id });
       }
     }
   }

@@ -5,8 +5,9 @@ describe("date utilities - generateCalendar", () => {
   test("should generate calendar for January 2024", () => {
     const calendar = generateCalendar(2024, 1);
     expect(calendar.length).toBeGreaterThan(0);
-    expect(calendar[0].meta.year).toBe(2024);
-    expect(calendar[0].meta.month).toBe(1);
+    const currentMonthDay = calendar.find((d) => d.meta.type === "current");
+    expect(currentMonthDay?.meta.year).toBe(2024);
+    expect(currentMonthDay?.meta.month).toBe(1);
   });
 
   test("should include previous month days for padding", () => {

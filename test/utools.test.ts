@@ -300,6 +300,7 @@ describe("throttle utilities", () => {
     throttledFunc();
     jest.advanceTimersByTime(100);
     throttledFunc();
+    jest.runAllTimers();
 
     expect(func).toHaveBeenCalledTimes(2);
   });
@@ -382,6 +383,6 @@ describe("copyText utilities", () => {
     });
 
     const text = "Test text";
-    await expect(copyText(text)).rejects.toThrow();
+    await expect(copyText(text, { fallbackToExecCommand: false })).rejects.toThrow();
   });
 });

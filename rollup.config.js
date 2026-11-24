@@ -5,8 +5,6 @@ import commonjs from "@rollup/plugin-commonjs";
 import sourceMaps from "rollup-plugin-sourcemaps2";
 import resolve from "@rollup/plugin-node-resolve";
 import typescript from "rollup-plugin-typescript2";
-import livereload from "rollup-plugin-livereload"; // hot
-import serve from "rollup-plugin-serve";
 
 export default {
   input: "./src/index.ts",
@@ -35,15 +33,9 @@ export default {
     commonjs(),
     typescript(),
     sourceMaps(),
-    livereload(),
     babel({
       exclude: "node_modules/**",
       babelHelpers: "bundled",
-    }),
-    serve({
-      open: true,
-      port: 10801,
-      contentBase: ["", "./public"],
     }),
   ],
 };

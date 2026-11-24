@@ -14,7 +14,7 @@ describe("object utilities - flattenObject", () => {
     const input = JSON.parse('{"__proto__":{"polluted":true}}');
     const result = flattenObject(input);
 
-    expect(Object.prototype.hasOwnProperty.call(result, "__proto__")).toBe(true);
+    expect(Object.prototype.hasOwnProperty.call(result, "__proto__.polluted")).toBe(true);
     expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
   });
 

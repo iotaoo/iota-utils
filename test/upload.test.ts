@@ -20,31 +20,31 @@ describe("upload utilities - uploadSlice", () => {
   test("should handle file smaller than sliceSize (single slice)", async () => {
     const mockFile = new File(["test content"], "test.txt", { type: "text/plain" });
     const mockXHROpen = jest.fn();
-    const mockXHRSend = jest.fn();
     const mockXHRSetRequestHeader = jest.fn();
+    const mockXHR: any = {
+      open: mockXHROpen,
+      send: jest.fn(() => mockXHR.onload?.()),
+      setRequestHeader: mockXHRSetRequestHeader,
+      upload: { onprogress: null },
+      onload: null,
+      onerror: null,
+      status: 200,
+    };
 
     Object.defineProperty(window, "XMLHttpRequest", {
-      value: jest.fn().mockImplementation(() => ({
-        open: mockXHROpen,
-        send: mockXHRSend,
-        setRequestHeader: mockXHRSetRequestHeader,
-        upload: { onprogress: null },
-        onload: null,
-        onerror: null,
-        status: 200,
-      })),
+      value: jest.fn(() => mockXHR),
+      configurable: true,
     });
 
     const sliceSize = 1024 * 1024;
     const uploadUrl = "/api/upload";
 
     const progressCallback = jest.fn();
+    const result = await uploadSlice(mockFile, sliceSize, uploadUrl, progressCallback);
 
-    try {
-      await uploadSlice(mockFile, sliceSize, uploadUrl, progressCallback);
-    } catch (e) {
-      // Expected since we're mocking
-    }
+    expect(mockXHROpen).toHaveBeenCalledWith("POST", uploadUrl, true);
+    expect(result.finish).toBe(true);
+    expect(progressCallback).toHaveBeenCalledWith(100);
   });
 
   test("should calculate correct number of slices", () => {

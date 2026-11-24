@@ -1,5 +1,13 @@
 import { describe, expect, test } from "@jest/globals";
-import { toFlatTree, toTreeFlat, findTreeNode, fuzzySearchTree, deleteTreeNode, deepClone, searchTree } from "../src/tree";
+import {
+  toFlatTree,
+  toTreeFlat,
+  findTreeNode,
+  fuzzySearchTree,
+  deleteTreeNode,
+  deepClone,
+  searchTree,
+} from "../src/tree";
 
 const nodeList = [
   {
@@ -14,7 +22,9 @@ const nodeList = [
   {
     id: "3-1",
     title: "Node 3-1",
-    children: [{ id: "3-2-1", title: "Node 3-2-1", children: [{ id: "3-3-1", title: "Node 3-3-1" }] }],
+    children: [
+      { id: "3-2-1", title: "Node 3-2-1", children: [{ id: "3-3-1", title: "Node 3-3-1" }] },
+    ],
   },
 ];
 
@@ -73,13 +83,38 @@ describe("tree utilities", () => {
     test("should convert tree structure to flat array", () => {
       const result = toFlatTree(nodeList);
       expect(result).toHaveLength(7);
-      expect(result[0]).toEqual({ id: "1-1", title: "Node 1-1" });
-      expect(result[1]).toEqual({ id: "1-2-1", title: "Node 1-2-1" });
-      expect(result[2]).toEqual({ id: "1-2-2", title: "Node 1-2-2" });
-      expect(result[3]).toEqual({ id: "2-1", title: "Node 2-1" });
-      expect(result[4]).toEqual({ id: "3-1", title: "Node 3-1" });
-      expect(result[5]).toEqual({ id: "3-2-1", title: "Node 3-2-1" });
-      expect(result[6]).toEqual({ id: "3-3-1", title: "Node 3-3-1" });
+      expect(result[0]).toEqual({ id: "1-1", title: "Node 1-1", parentId: "root" });
+      expect(result[1]).toEqual({ id: "1-2-1", title: "Node 1-2-1", parentId: "1-1" });
+      expect(result[2]).toEqual({ id: "1-2-2", title: "Node 1-2-2", parentId: "1-1" });
+      expect(result[3]).toEqual({ id: "2-1", title: "Node 2-1", parentId: "root" });
+      expect(result[4]).toEqual({ id: "3-1", title: "Node 3-1", parentId: "root" });
+      expect(result[5]).toEqual({ id: "3-2-1", title: "Node 3-2-1", parentId: "3-1" });
+      expect(result[6]).toEqual({ id: "3-3-1", title: "Node 3-3-1", parentId: "3-2-1" });
+      expect(toTreeFlat(result)).toEqual([
+        {
+          id: "1-1",
+          title: "Node 1-1",
+          parentId: "root",
+          children: [
+            { id: "1-2-1", title: "Node 1-2-1", parentId: "1-1", children: [] },
+            { id: "1-2-2", title: "Node 1-2-2", parentId: "1-1", children: [] },
+          ],
+        },
+        { id: "2-1", title: "Node 2-1", parentId: "root", children: [] },
+        {
+          id: "3-1",
+          title: "Node 3-1",
+          parentId: "root",
+          children: [
+            {
+              id: "3-2-1",
+              title: "Node 3-2-1",
+              parentId: "3-1",
+              children: [{ id: "3-3-1", title: "Node 3-3-1", parentId: "3-2-1", children: [] }],
+            },
+          ],
+        },
+      ]);
     });
 
     test("should handle empty tree", () => {
@@ -240,7 +275,7 @@ describe("tree utilities", () => {
     });
   });
 
-    describe("deepClone", () => {
+  describe("deepClone", () => {
     test("should preserve prototype keys as own data properties", () => {
       const source = JSON.parse('{"__proto__":{"polluted":true}}');
       const clone = deepClone(source);
@@ -353,7 +388,9 @@ describe("tree utilities", () => {
     test("should build correct fullPath for deep nodes", () => {
       const result = searchTree(deepTree, "Deep Node 5", { buildFullPath: true });
       expect(result).toHaveLength(1);
-      expect(result[0].fullPath).toBe("Deep Node 1/Deep Node 2/Deep Node 3/Deep Node 4/Deep Node 5");
+      expect(result[0].fullPath).toBe(
+        "Deep Node 1/Deep Node 2/Deep Node 3/Deep Node 4/Deep Node 5",
+      );
     });
 
     test("should handle case where buildFullPath is disabled", () => {
@@ -374,9 +411,7 @@ describe("tree utilities", () => {
           id: "1",
           name: "John",
           email: "john@example.com",
-          children: [
-            { id: "1-1", name: "Jane", email: "jane@example.com" },
-          ],
+          children: [{ id: "1-1", name: "Jane", email: "jane@example.com" }],
         },
       ];
       const result = searchTree(tree, "example", { searchKeys: ["name", "email"] });
