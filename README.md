@@ -2,7 +2,9 @@
 
 ⚠️该项目为个人日常中使用的工具函数库，使用需谨慎，函数不定期进行修改、该工具库使用 JavaScript/TypeScript构建，使用请谨慎或注意更新日志。
 
-[GitHub Repository](https://github.com/iotaoo/iota-utils) · [npm Package](https://www.npmjs.com/package/iota-utools) · [Issues](https://github.com/iotaoo/iota-utils/issues)
+[GitHub Repository](https://github.com/iotaoo/iota-utils) · [📖 在线文档](https://iotaoo.github.io/iota-utils/) · [npm Package](https://www.npmjs.com/package/iota-utools) · [Issues](https://github.com/iotaoo/iota-utils/issues)
+
+> 📖 点击「在线文档」查看完整 API、快速开始指南和可运行示例；文档基于 VitePress 构建，由 GitHub Pages 托管。
 
 ## 核心特性
 
